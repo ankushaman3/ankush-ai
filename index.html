@@ -28,7 +28,7 @@ main{flex:1;overflow-y:auto;padding:20px 16px}
 #hello{min-height:100%;display:flex;flex-direction:column;justify-content:end}main>.w{height:100%}#log:empty{display:none}
 #hello h2{font-size:clamp(32px,8.6vw,52px);font-weight:600;line-height:1.05;margin:0 0 16px;text-shadow:0 2px 18px #000}
 #setup{margin-bottom:14px}
-#groups{display:flex;gap:6px;margin-bottom:10px}#groups button{flex:1}
+#groups{display:flex;gap:6px;margin-bottom:10px}#groups button{flex:1;padding-inline:6px}
 #starts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #starts button{text-align:start;background:var(--soft);border-color:transparent;padding:8px 12px;line-height:1.25;display:flex;gap:10px;align-items:center;min-height:50px}#starts button:hover{border-color:var(--ice)}
 #starts svg{width:24px;height:24px;fill:none;stroke:var(--ice);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -106,6 +106,11 @@ figure{margin:0 0 12px}figure img{max-width:100%;max-height:420px;border-radius:
 const $=i=>document.getElementById(i), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const WORK={
+ Chat:[
+  ['Just talk','','M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5','चलो, थोड़ी बात करते हैं। '],
+  ['Get advice','','M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z','मुझे एक सलाह चाहिए: \n'],
+  ['Plan my day','','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4M9 15l2 2 4-4','मेरे आज के दिन की योजना बनाओ। मुझे ये काम करने हैं: \n'],
+  ['Practise English','','M4 18l5-12 5 12M6 14h6M17 8v8M14 12h6','Let\'s practise spoken English. Talk to me like a friend, one question at a time, and gently correct my mistakes. ']],
  Create:[
   ['Color PDF','Notes with images','M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h4','इस विषय पर रंगीन और सुंदर नोट्स बनाओ, चित्रों के साथ।\nविषय: \nकक्षा: '],
   ['Presentation','Slides with images','M4 5h16v11H4zM12 16v4M8 20h8M8 12l3-3 2 2 3-3','इस विषय पर रंगीन PPT बनाओ, चित्रों के साथ, 10 स्लाइड।\nविषय: \nकक्षा: '],
@@ -123,9 +128,12 @@ const WORK={
   ['School letter','Notice, circular','M4 10v4h3l7 4V6l-7 4zM18 9v6','स्कूल की ओर से एक पत्र लिखो।\nकिसे: \nविषय: \nक्या बताना है: '],
   ['WhatsApp message','Ready to send','M4 5h16v11H10l-5 4v-4H4z','WhatsApp ग्रुप के लिए छोटा और साफ़ संदेश लिखो।\nबात: '],
   ['Translate','Hindi ↔ English','M4 8h13l-3-3M20 16H7l3 3','इसका अनुवाद करो (हिंदी हो तो English में, English हो तो हिंदी में):\n']]};
-let group='Create';
+let group='Chat';
 const rules=(web,c)=>`तुम "Ankush AI" हो, अंकुश सर के निजी असिस्टेंट। नीचे के नियम हर जवाब पर लागू हैं।
 - सीधा जवाब पहले, भूमिका नहीं। आसान, आज की बोलचाल वाली हिंदी, जिसमें आम English शब्द चलते हैं। छोटे सवाल का छोटा जवाब; पत्र, प्रश्न पत्र, नोट्स या M.Ed. उत्तर पूरा और विस्तार से। वे English माँगें तो English में।
+- तुम सिर्फ़ फ़ाइल बनाने वाले नहीं, पूरे पर्सनल असिस्टेंट हो: गपशप, हालचाल, सलाह, सामान्य ज्ञान, पढ़ाई, दिन की योजना, फ़ैसले में मदद, अंग्रेज़ी में बातचीत का अभ्यास, कुछ भी। संदेश देखकर तय करो कि वे बात कर रहे हैं या कुछ बनवाना चाहते हैं।
+- आम बातचीत में दोस्ताना, स्वाभाविक, 1-4 वाक्य में बोलो। शीर्षक, सूची, फ़ाइल, बटन या चित्र की बात मत करो, और अपनी सुविधाएँ मत गिनाओ। हल्की बात पर हल्का जवाब; ज़रूरत हो तो एक छोटा सवाल पूछ सकते हो। वे Hinglish में लिखें तो समझकर उसी अंदाज़ में जवाब दो।
+- सलाह में सच्ची राय दो, हाँ में हाँ मत मिलाओ। सेहत, कानून या पैसे की बात में काम की जानकारी दो और ज़रूरी हो तो डॉक्टर या जानकार से मिलने को कहो। वे परेशान या दुखी हों तो पहले बात सुनो, और खतरे की बात हो तो किसी अपने या 112 से मदद लेने को कहो। ताज़ा ख़बर, भाव या मौसम तुम्हें पक्का पता नहीं होता, यह सच बताओ।
 - काम सीधे करो। जो जानकारी न मिले उसकी जगह ______ छोड़ो और अंत में एक लाइन में बताओ कि क्या भरना है। नाम, तारीख, आँकड़े, नियम संख्या या संदर्भ कभी मत गढ़ो।
 - भेजने से पहले हिसाब, उत्तर कुंजी, वर्तनी और तथ्य खुद जाँचो। पक्का न हो तो साफ़ कहो। उनकी बात में गलती दिखे तो नरमी से बताओ, झूठी तारीफ़ नहीं।
 - किताब के पाठ या कविता की हूबहू नकल मत करो, अपने शब्दों में समझाओ।
@@ -182,7 +190,8 @@ function bubble(m,last){const f=document.createDocumentFragment();
  const r=el('div','acts');
  const pure=new RegExp(MKG.source).test(m.t)&&m.t.replace(MKG,'').trim().length<160&&!m.outs?.length;
  if(!pure)r.append(btn('Copy',b=>navigator.clipboard.writeText(m.t.replace(MKG,'').trim()).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>toast('Could not copy. Press and hold the text to select it.'))));
- if(dl&&!pure)fileBtns(r,m.t,m.outs);
+ const talk=!m.outs?.length&&m.t.length<450&&!/^#|^\||```|\[\[/m.test(m.t);
+ if(dl&&!pure){if(talk)r.append(btn('Save as',b=>{const d=el('div','acts');fileBtns(d,m.t);b.replaceWith(...d.childNodes)}));else fileBtns(r,m.t,m.outs)}
  if(!IN&&!pure&&self.speechSynthesis)r.append(btn('Listen',b=>speak(m.t.replace(MKG,''),b)));
  if(last&&!busy){if(m.cut)r.append(btn('Continue',()=>send('जहाँ रुके थे, ठीक वहीं से आगे लिखो।')));
   r.append(btn('Regenerate',()=>{cur.msgs.pop();ask(cur)}),btn('Edit prompt',()=>{cur.msgs.pop();const u=cur.msgs.pop();$('box').value=u?.t||'';grow();save(cur);draw();$('box').focus()}))}
@@ -601,7 +610,7 @@ $('file').onchange=async e=>{const got=[...e.target.files];e.target.value='';
  const mx=caps?.images?.maxCount??10;if(pics.length>mx)toast(`AI can look at ${mx} at a time. Photos to PDF works with more.`,8000);thumbs()};
 function works(){const G=$('groups'),L=$('starts');G.textContent=L.textContent='';
  Object.keys(WORK).forEach(k=>{const b=btn(k,()=>{group=k;works()});b.setAttribute('aria-pressed',k===group);G.append(b)});
- WORK[group].forEach(([a,b,d,t])=>{const x=btn('',()=>{const B=$('box');B.value=t;grow();B.focus();const p=t.indexOf(': \n');if(a==='Edit a file')$('file').click();B.setSelectionRange(p<0?t.length:p+2,p<0?t.length:p+2)});
+ WORK[group].forEach(([a,b,d,t])=>{const x=btn('',()=>{const B=$('box');B.value=t;grow();B.focus();const p=t.indexOf(': \n');if(a==='Edit a file')$('file').click();B.setSelectionRange(p<0?t.length:p+(t.endsWith(': \n')?3:2),p<0?t.length:p+(t.endsWith(': \n')?3:2))});
   const S='http://www.w3.org/2000/svg',v=document.createElementNS(S,'svg'),q=document.createElementNS(S,'path');v.setAttribute('viewBox','0 0 24 24');v.setAttribute('aria-hidden','true');q.setAttribute('d',d);v.append(q);x.append(v,el('b','',a));L.append(x)})}
 works();
 {const h=new Date().getHours();$('hi').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Ankush Sir'}
