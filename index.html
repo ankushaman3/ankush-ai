@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c100e">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Mukta:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0c100e;--ink:#f1f5f2;--soft:#121815d9;--mute:#b3beb7;--line:#ffffff2e;--top:#274034;--ice:#74e595;--hot:#ff5a43}
-body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(#070a08b0,#070a0826 22%,#070a0859 52%,#070a08e0 88%);transition:background-color .4s}body.chat::before{background-color:#070a08c7}
+:root{color-scheme:dark;--bg:#141615;--ink:#ecefed;--soft:#232625;--mute:#a4aba7;--line:#ffffff1f;--top:#303533;--ice:#8fe3aa;--hot:#ff5a43}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:#0d100e99;transition:background-color .3s}body.chat::before{background:var(--bg)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg) url(bg.jpg) 50% 45%/cover no-repeat;isolation:isolate;color:var(--ink);font:16px/1.6 Geist,Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
@@ -16,32 +16,33 @@ button:hover{border-color:var(--ice)}
 button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ff8a6b;outline-offset:2px}
 button[aria-pressed=true]{background:var(--top);color:#fff;border-color:var(--top)}
 button:disabled{opacity:.5}
-.go{background:var(--hot);border-color:var(--hot);color:#230a03;font-weight:600}
+.go{background:var(--ice);border-color:var(--ice);color:#08150c;font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{padding:10px 16px;display:flex;gap:8px;align-items:center}header button,#groups button,.acts button:not(.go),.cs{background:var(--soft)}#groups button[aria-pressed=true]{background:var(--ice);color:#07130b;border-color:var(--ice)}
-header h1{margin:0;font-size:21px;font-weight:600;line-height:1;flex:1;white-space:nowrap}header h1 i{display:inline-block;width:8px;height:8px;background:var(--hot);margin-inline-start:4px}
-header button{font-size:14px;padding:2px 12px}#b-menu{padding:0;width:44px;display:grid;place-items:center}#stat{font-size:13px;color:var(--mute)}@media(max-width:430px){#stat{display:none}}
+header{padding:8px 12px;display:flex;gap:6px;align-items:center}header button{border:0;background:none;font-size:15px;padding:2px 10px;display:flex;gap:7px;align-items:center}header button:hover{background:var(--soft)}
+header h1{margin:0;font-size:18px;font-weight:600;line-height:1;flex:1;white-space:nowrap}header h1 i{display:inline-block;width:7px;height:7px;background:var(--hot);margin-inline-start:3px}
+#b-menu{padding:0;width:44px;justify-content:center}#stat{display:none}
+.acts button:not(.go),.cs{background:var(--soft)}
 main{flex:1;overflow-y:auto;padding:20px 16px}
 .w{max-width:780px;margin:auto}
-#hello{min-height:100%;display:flex;flex-direction:column;justify-content:end}main>.w{height:100%}#log:empty{display:none}
-#hello h2{font-size:clamp(32px,8.6vw,52px);font-weight:600;line-height:1.05;margin:0 0 16px;text-shadow:0 2px 18px #000}
+body:not(.chat) main{flex:none;margin-top:auto;padding-bottom:10px}body:not(.chat) footer{margin-bottom:auto;padding-bottom:9vh}body.chat #groups,body.chat #starts{display:none}#hello{text-align:center}#log:empty{display:none}
+#hello h2{font-size:clamp(32px,7vw,42px);text-wrap:balance;font-weight:500;line-height:1.1;margin:0 0 14px;text-shadow:0 1px 14px #000a}
 #setup{margin-bottom:14px}
-#groups{display:flex;gap:6px;margin-bottom:10px}#groups button{flex:1;padding-inline:6px}
+#groups{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 10px}#groups button{background:#1b1e1de6;padding:2px 16px;font-size:15px}#groups button[aria-pressed=true]{background:var(--top);border-color:var(--mute)}
 #starts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#starts button{text-align:start;background:var(--soft);border-color:transparent;padding:8px 12px;line-height:1.25;display:flex;gap:10px;align-items:center;min-height:50px}#starts button:hover{border-color:var(--ice)}
-#starts svg{width:24px;height:24px;fill:none;stroke:var(--ice);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#starts button{text-align:start;background:#1b1e1de6;border-color:transparent;padding:8px 12px;line-height:1.25;display:flex;gap:10px;align-items:center;min-height:50px}#starts button:hover{border-color:var(--ice)}
+#starts svg{width:24px;height:24px;fill:none;stroke:var(--mute);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #starts b{font-size:15px;font-weight:500}
 @media(min-width:680px){#starts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
-<header><button id="b-menu" aria-label="Menu: history, new chat, settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><h1>Ankush AI<i></i></h1><span id="stat"></span><button id="b-new">New chat</button></header>
+<header><button id="b-menu" aria-label="Menu: history, new chat, settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><h1>Ankush AI<i></i></h1><span id="stat"></span><button id="b-new"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat</button></header>
 <main id="main"><div class="w">
-<section id="hello"><div id="hero"><h2 id="hi">Hello, Ankush Sir</h2></div><div id="setup" hidden><button class="go" id="b-setup">Connect key</button></div><div id="groups" role="group" aria-label="Kind of work"></div><div id="starts"></div></section>
+<section id="hello"><div id="hero"><h2 id="hi">Hello, Ankush Sir</h2></div><div id="setup" hidden><button class="go" id="b-setup">Connect key</button></div></section>
 <div id="log" aria-live="polite"></div>
 </div></main>
 <style>
-.me{background:var(--soft);border-radius:12px;padding:10px 14px;margin:18px 0 6px auto;width:fit-content;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{background:var(--soft);border-radius:16px;padding:10px 16px;margin:18px 0 6px auto;width:fit-content;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
 .ai{overflow-wrap:anywhere;margin:12px 0 4px}
 .ai h1,.ai h2,.ai h3,.ai h4{font-size:20px;line-height:1.3;margin:18px 0 6px}
 .ai p,.ai ul,.ai ol{margin:0 0 10px}.ai ul,.ai ol{padding-inline-start:24px}
@@ -49,34 +50,40 @@ main{flex:1;overflow-y:auto;padding:20px 16px}
 .ai .tb{overflow-x:auto}.ai table{border-collapse:collapse;font-size:15px}.ai td,.ai th{border:1px solid var(--line);padding:6px 9px;text-align:start}
 .ai blockquote{margin:0 0 10px;padding:8px 14px;background:var(--soft);border-radius:8px}.ai a,.src a{color:var(--ice)}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.acts button{font-size:14px;padding:2px 12px}
+.acts button.q{border:0;background:none;color:var(--mute);font-weight:400;padding:2px 8px}.acts button.q:hover{color:var(--ink);background:var(--soft)}
 .note{font-size:14px;color:var(--mute);margin:4px 0}.src{font-size:14px;margin:4px 0 10px}.src a{display:block}
 .wait{color:var(--ice);font-weight:500;display:flex;gap:10px;align-items:center}.wait::before{content:'';width:22px;height:14px;background:linear-gradient(var(--hot) 0 0) 0 50%/4px 100%,linear-gradient(var(--ice) 0 0) 50% 50%/4px 100%,linear-gradient(var(--ice) 0 0) 100% 50%/4px 100%;background-repeat:no-repeat;animation:p .9s infinite linear}@keyframes p{0%,100%{background-size:4px 100%,4px 45%,4px 70%}33%{background-size:4px 40%,4px 100%,4px 45%}66%{background-size:4px 70%,4px 40%,4px 100%}}
-footer{padding:6px 12px 12px}#panel{border:1px solid var(--line);background:#101613f0;border-radius:14px;padding:6px 8px 8px}#panel:focus-within{border-color:var(--ice)}#panel textarea:focus-visible{outline:0}
+footer{padding:6px 12px 12px}#panel{position:relative;border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:8px 10px 10px;box-shadow:0 6px 24px #0005}#panel:focus-within{border-color:#ffffff45}#panel textarea:focus-visible{outline:0}
 #box{width:100%;resize:none;border:0;background:none;padding:8px 8px;min-height:44px;max-height:34vh;display:block}
-.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.row button{padding:2px 10px;font-size:14px;background:none}.row button[aria-pressed=true]{background:var(--top)}.row .go{margin-inline-start:auto;padding-inline:18px;font-size:15px;background:var(--hot)}
+.row{display:flex;gap:6px;margin-top:4px;align-items:center}.row button{border:0;background:none;padding:0 11px;color:var(--mute);display:flex;gap:6px;align-items:center}.row button:hover{background:var(--top)}#tags{flex:1;display:flex;gap:4px;overflow:hidden}#tags button{font-size:14px;color:var(--ice);background:#8fe3aa1c;white-space:nowrap}.row .go{background:var(--ice);color:#08150c}.row .go:hover{background:#b0f0c4}
+#plus{position:absolute;left:8px;bottom:58px;z-index:5;background:#2b2f2d;border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;min-width:210px;box-shadow:0 8px 30px #0009}#plus button{border:0;background:none;display:flex;gap:11px;align-items:center;text-align:start}#plus button:hover{background:#ffffff14}#plus button[aria-pressed=true]{color:var(--ice)}
+body:not(.chat) #plus{bottom:auto;top:calc(100% - 4px)}
 #pics>div{display:flex;flex-direction:column;flex:none}#pics{display:flex;gap:8px;overflow-x:auto}#pics button{padding:0;border:0;flex:none;margin-bottom:8px;font-size:13px}#pics img{height:64px;display:block;border-radius:6px}
-#b-mic{display:flex;gap:5px;align-items:center;border-color:var(--ice);color:var(--ice)}.row #b-mic[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#230a03;animation:mic 1.1s infinite}@keyframes mic{50%{opacity:.65}}
-@media(max-width:400px){.row{gap:5px}.row button{padding-inline:7px}.row .go{padding-inline:12px}}
+.row #b-mic[aria-pressed=true]{background:var(--hot);color:#230a03;animation:mic 1.1s infinite}@keyframes mic{50%{opacity:.65}}
 #toast{font-size:14px;color:var(--mute);min-height:0}
 </style>
 <footer><div class="w"><div id="toast" role="status"></div><div id="pics"></div><div class="acts" id="pacts"></div>
 <input id="file" type="file" multiple hidden>
-<div id="panel"><textarea id="box" rows="1" maxlength="50000" aria-label="Message" placeholder="Ask anything"></textarea>
-<div class="row"><button id="b-pic" hidden>Attach</button><button id="b-mic" hidden aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="mic-t">Mic</span></button><button id="b-web" aria-pressed="false" hidden>Web</button><button id="b-deep" aria-pressed="false">Think</button><button id="b-go" class="go">Send</button></div></div>
+<div id="panel"><textarea id="box" rows="1" maxlength="50000" aria-label="Message" placeholder="How can I help you today?"></textarea>
+<div class="row"><button id="b-plus" aria-label="Add photos, files and tools" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><span id="tags"></span><button id="b-mic" hidden aria-pressed="false" aria-label="Mic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="mic-t"></span></button><button id="b-go" class="go" aria-label="Send"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
+<div id="plus" hidden><button id="b-pic" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.700 4.700l-8.500 8.500a1.700 1.700 0 0 1-2.400-2.400L14.500 7"/></svg>Photos and files</button><button id="b-web" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Web search</button><button id="b-deep" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"/></svg>Think deeper</button></div></div></div>
+<div id="groups" role="group" aria-label="Ideas"></div><div id="starts"></div>
 </div></footer>
 <style>
+#menu{background:#191c1b}
+@media(min-width:1000px){#menu{width:280px;position:fixed;inset:0 auto 0 0;z-index:4;border-inline-end:1px solid var(--line)}body.side{padding-inline-start:280px}body.side #b-menu,body.side header h1{visibility:hidden}.item .del{opacity:0}.item:hover .del,.del:focus,.del[data-y]{opacity:1}}
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(400px,90%);height:100%;max-height:none;max-width:none;margin:0 auto 0 0}
 dialog::backdrop{background:#0009}
-.in{padding:14px 16px;height:100%;overflow-y:auto}.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.tabs button{flex:1;padding:2px 8px;font-size:14px}.top{display:flex;gap:8px;margin-bottom:12px}.top .go{flex:1}
-.item{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.in{padding:14px 16px;height:100%;overflow-y:auto}.tabs{display:grid;gap:2px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}.tabs button{border:0;background:none;display:flex;gap:11px;align-items:center;text-align:start;padding:2px 10px}.tabs button:hover{background:#ffffff12}.tabs button[aria-pressed=true]{background:var(--top)}.top{display:flex;align-items:center;margin-bottom:8px}.top b{flex:1;font-size:18px;font-weight:600;padding-inline-start:10px}.top button{border:0;background:none;padding:0 12px}
+.item{display:flex;gap:4px;align-items:center;border-radius:8px;padding-inline-start:10px}.item:hover{background:#ffffff0f}
 .item>:first-child{flex:1;overflow-wrap:anywhere}.item button:first-child{border:0;text-align:start;padding:6px 0;background:none}
-.item .del{font-size:14px;flex:none}.done{text-decoration:line-through;color:var(--mute)}
+.item .del{font-size:14px;flex:none;border:0;background:none;color:var(--mute);padding:0 12px}.item .del[data-y]{color:var(--hot)}.done{text-decoration:line-through;color:var(--mute)}
 #view{width:100%;max-width:1200px;margin:0 auto}#set label{display:block;font-weight:700;margin-top:10px}#set select,#set #akey,#set #foot{width:100%;min-height:46px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;border-radius:8px;padding:6px 10px}
 #add{display:flex;gap:6px;margin-bottom:8px}#add input{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px}
 </style>
 <dialog id="menu" aria-label="Menu"><div class="in">
-<div class="top"><button class="go" id="m-new">New chat</button><button id="x">Close</button></div>
-<div class="tabs"><button data-t="chats">History</button><button data-t="notes">Memory</button><button data-t="tasks">Tasks</button><button data-t="set" hidden>Settings</button></div>
+<div class="top"><b>Ankush AI</b><button id="x" aria-label="Close menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<nav class="tabs"><button id="m-new"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat</button><button data-t="chats"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>History</button><button data-t="notes"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4z"/></svg>Memory</button><button data-t="tasks"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Tasks</button><button data-t="set" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5"/></svg>Settings</button></nav>
 <p class="note" id="hint"></p>
 <form id="add"><input id="addbox" maxlength="500" aria-label="Add new"><button class="go">Add</button></form>
 <div id="list"></div>
@@ -128,7 +135,7 @@ const WORK={
   ['School letter','Notice, circular','M4 10v4h3l7 4V6l-7 4zM18 9v6','स्कूल की ओर से एक पत्र लिखो।\nकिसे: \nविषय: \nक्या बताना है: '],
   ['WhatsApp message','Ready to send','M4 5h16v11H10l-5 4v-4H4z','WhatsApp ग्रुप के लिए छोटा और साफ़ संदेश लिखो।\nबात: '],
   ['Translate','Hindi ↔ English','M4 8h13l-3-3M20 16H7l3 3','इसका अनुवाद करो (हिंदी हो तो English में, English हो तो हिंदी में):\n']]};
-let group='Chat';
+let group='';
 const rules=(web,c)=>`तुम "Ankush AI" हो, अंकुश सर के निजी असिस्टेंट। नीचे के नियम हर जवाब पर लागू हैं।
 - सीधा जवाब पहले, भूमिका नहीं। आसान, आज की बोलचाल वाली हिंदी, जिसमें आम English शब्द चलते हैं। छोटे सवाल का छोटा जवाब; पत्र, प्रश्न पत्र, नोट्स या M.Ed. उत्तर पूरा और विस्तार से। वे English माँगें तो English में।
 - तुम सिर्फ़ फ़ाइल बनाने वाले नहीं, पूरे पर्सनल असिस्टेंट हो: गपशप, हालचाल, सलाह, सामान्य ज्ञान, पढ़ाई, दिन की योजना, फ़ैसले में मदद, अंग्रेज़ी में बातचीत का अभ्यास, कुछ भी। संदेश देखकर तय करो कि वे बात कर रहे हैं या कुछ बनवाना चाहते हैं।
@@ -180,7 +187,8 @@ function drop(k,id){const x0=D[k].find(x=>x.id===id);D[k]=D[k].filter(x=>x.id!==
 function md(n,t,live){t=alone(t);if(!self.marked||!self.DOMPurify){n.textContent=t;n.style.whiteSpace='pre-wrap';return}
  n.innerHTML=DOMPurify.sanitize(marked.parse(t,{breaks:true}),{FORBID_TAGS:['style','form','button','textarea','select','img','svg','iframe'],FORBID_ATTR:['style','color','bgcolor','class','id']});
  figs(n,live);n.querySelectorAll('table').forEach(x=>{const w=el('div','tb');x.replaceWith(w);w.append(x)})}
-const btn=(t,f)=>{const b=el('button','',t);b.onclick=()=>f(b);return b};
+const quiet=/^(Copy|Listen|Regenerate|Edit prompt|Save as)$/;
+const btn=(t,f)=>{const b=el('button',quiet.test(t)?'q':'',t);b.onclick=()=>f(b);return b};
 function bubble(m,last){const f=document.createDocumentFragment();
  if(m.r==='user'){f.append(el('div','me',m.t+(m.img?`\n[Photos/PDF: ${m.img}]`:'')+(m.f||[]).map(x=>`\n[File: ${x.name}]`).join('')));const P=(blobs.get(m)||[]).filter(isImg);if(P.length&&dl){const r=el('div','acts');r.style.justifyContent='end';picBtns(r,P,m.t);f.append(r)}return f}
  const a=el('div','ai');md(a,m.t);f.append(a);
@@ -204,7 +212,7 @@ function draw(){const L=$('log');L.textContent='';$('hello').hidden=!!cur?.msgs.
 function save(c){c.at=Date.now();
  while(new Blob([JSON.stringify(c.msgs)]).size>(IN?220000:4e6)&&c.msgs.length>2)c.msgs.shift();
  const {live,...o}=c;D.chats=D.chats.filter(x=>x.id!==c.id);return put('chats',o)}
-function state(){$('stat').textContent=busy?'Working':sample?'Ready':'';const b=$('b-go');b.textContent=busy?'Stop':'Send';b.disabled=IN&&!busy&&!sample}
+function state(){$('stat').textContent=busy?'Working':sample?'Ready':'';const b=$('b-go');b.querySelector('path').setAttribute('d',busy?'M8 8h8v8H8z':'M12 19V5M6 11l6-6 6 6');b.setAttribute('aria-label',busy?'Stop':'Send');b.disabled=IN&&!busy&&!sample}
 
 const MSG={bad_key:'This API key is not valid. Add it again in Menu > Settings.',no_search:'Web search is not available on a free key. Turn it off and ask again.',offline:'No internet, or the AI service could not be reached.',not_granted:'AI access was not allowed. Reopen the page and allow it.',sampling_disabled:'AI is not available on this account right now.',rate_limited:'You have reached the limit for now. Try again later.',session_expired:'Please sign in again.',image_rejected:'This photo did not work. Try another one.',images_unavailable:'Photos cannot be sent here.',refused:'This could not be answered. Try asking another way.',prompt_too_large:'This is too long. Shorten it and send again.',empty_completion:'The answer came back empty. Change the question a little.'};
 const seen=t=>t.replace(/```edit[\s\S]*?(```|$)/g,'').replace(/\[\[(NOTE|TASK|DONE):[^\]]*(\]\]|$)/g,'').trimEnd();
@@ -565,7 +573,7 @@ function edit(blob,done){const d=$('ed'),c=$('ec'),R=k=>+$('e-'+k).value;let bmp
  $('e-x').onclick=()=>d.close();$('e-ok').onclick=()=>{paint(2600);c.toBlob(b=>{d.close();done(b)},'image/jpeg',.92)}}
 
 /* menu */
-const HINT={chats:'',notes:'Used in every answer. No passwords here.',tasks:'',set:''};
+const HINT={chats:'Recent',notes:'Used in every answer. No passwords here.',tasks:'',set:''};
 const EMPTY={chats:'No chats yet.',notes:'Nothing saved yet. Add it above, or say "याद रखो" in a chat.',tasks:'No tasks yet.'};
 function list(){document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
  $('hint').textContent=HINT[tab];$('add').hidden=tab==='chats'||tab==='set';$('set').hidden=tab!=='set';
@@ -573,12 +581,12 @@ function list(){document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute(
  if(!D[tab].length)L.append(el('p','',EMPTY[tab]));
  [...D[tab]].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||b.at-a.at).forEach(x=>{const r=el('div','item');
   if(tab==='notes')r.append(el('div','',x.text));
-  else{const b=btn(tab==='chats'?x.title:x.text,()=>{if(tab==='tasks')put('tasks',{...x,done:!x.done});else{if(cur?.id!==x.id)cur=running?.id===x.id?running:{...x,msgs:[...x.msgs]};$('menu').close();draw()}});if(x.done)b.className='done';r.append(b);if(tab==='tasks')b.setAttribute('aria-label',x.text+(x.done?' (done)':' (to do)'))}
-  const d=el('button','del','Delete');d.onclick=()=>{if(d.dataset.y)drop(tab,x.id);else{d.dataset.y=1;d.textContent='Delete for good?'}};r.append(d);L.append(r)})}
+  else{const b=btn(tab==='chats'?x.title:x.text,()=>{if(tab==='tasks')put('tasks',{...x,done:!x.done});else{if(cur?.id!==x.id)cur=running?.id===x.id?running:{...x,msgs:[...x.msgs]};shut();draw()}});if(x.done)b.className='done';r.append(b);if(tab==='tasks')b.setAttribute('aria-label',x.text+(x.done?' (done)':' (to do)'))}
+  const d=el('button','del','✕');d.setAttribute('aria-label','Delete '+(x.title||x.text));d.onclick=()=>{if(d.dataset.y)drop(tab,x.id);else{d.dataset.y=1;d.textContent='Delete?'}};r.append(d);L.append(r)})}
 let running=null;const _ask=ask;ask=async c=>{if(busy)return;running=c;try{await _ask(c)}finally{running=null}};
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;list()});
-$('b-menu').onclick=()=>{tab='chats';list();$('menu').showModal()};$('x').onclick=()=>$('menu').close();
-$('menu').onclick=e=>{if(e.target===$('menu'))$('menu').close()};
+$('b-menu').onclick=()=>{tab='chats';list();openMenu()};$('x').onclick=()=>hide();
+$('menu').onclick=e=>{if(!wide.matches&&e.target===$('menu'))hide()};
 $('add').onsubmit=e=>{e.preventDefault();const t=$('addbox').value.trim();if(!t)return;put(tab,{id:uid(),text:t,at:Date.now(),...(tab==='tasks'?{done:false}:{})});$('addbox').value=''};
 
 /* composer */
@@ -586,9 +594,11 @@ const grow=()=>{const b=$('box');b.style.height='auto';b.style.height=b.scrollHe
 $('box').oninput=grow;
 $('box').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();send()}};
 $('b-go').onclick=()=>busy?busy.abort():send();
-$('b-new').onclick=$('m-new').onclick=()=>{cur=null;$('menu').close();draw();$('box').focus()};
-$('b-web').onclick=e=>{web=!web;e.currentTarget.setAttribute('aria-pressed',web)};
-$('b-deep').onclick=e=>{deep=!deep;e.currentTarget.setAttribute('aria-pressed',deep)};
+$('b-new').onclick=$('m-new').onclick=()=>{cur=null;shut();draw();$('box').focus()};
+const plus=o=>{$('plus').hidden=!o;$('b-plus').setAttribute('aria-expanded',o)};
+function tags(){$('b-web').setAttribute('aria-pressed',web);$('b-deep').setAttribute('aria-pressed',deep);const T=$('tags');T.textContent='';if(web)T.append(btn('Web ✕',()=>{web=false;tags()}));if(deep)T.append(btn('Think ✕',()=>{deep=false;tags()}))}
+$('b-plus').onclick=e=>{e.stopPropagation();plus($('plus').hidden)};addEventListener('click',()=>plus(false));addEventListener('keydown',e=>e.key==='Escape'&&plus(false));
+$('b-web').onclick=()=>{web=!web;tags()};$('b-deep').onclick=()=>{deep=!deep;tags()};
 $('b-pic').onclick=()=>$('file').click();
 const isImg=f=>f.type.startsWith('image/');
 function thumbs(){const p=$('pics');p.querySelectorAll('img').forEach(i=>URL.revokeObjectURL(i.src));p.textContent='';
@@ -609,15 +619,19 @@ $('file').onchange=async e=>{const got=[...e.target.files];e.target.value='';
   }catch{toast(`${f.name} could not be opened. Send a photo, PDF, Word (docx), PPT (pptx), Excel (xlsx) or text file.`,8000)}}
  const mx=caps?.images?.maxCount??10;if(pics.length>mx)toast(`AI can look at ${mx} at a time. Photos to PDF works with more.`,8000);thumbs()};
 function works(){const G=$('groups'),L=$('starts');G.textContent=L.textContent='';
- Object.keys(WORK).forEach(k=>{const b=btn(k,()=>{group=k;works()});b.setAttribute('aria-pressed',k===group);G.append(b)});
- WORK[group].forEach(([a,b,d,t])=>{const x=btn('',()=>{const B=$('box');B.value=t;grow();B.focus();const p=t.indexOf(': \n');if(a==='Edit a file')$('file').click();B.setSelectionRange(p<0?t.length:p+(t.endsWith(': \n')?3:2),p<0?t.length:p+(t.endsWith(': \n')?3:2))});
+ Object.keys(WORK).forEach(k=>{const b=btn(k,()=>{group=group===k?'':k;works()});b.setAttribute('aria-pressed',k===group);G.append(b)});
+ (WORK[group]||[]).forEach(([a,b,d,t])=>{const x=btn('',()=>{const B=$('box');B.value=t;grow();B.focus();const p=t.indexOf(': \n');if(a==='Edit a file')$('file').click();B.setSelectionRange(p<0?t.length:p+(t.endsWith(': \n')?3:2),p<0?t.length:p+(t.endsWith(': \n')?3:2))});
   const S='http://www.w3.org/2000/svg',v=document.createElementNS(S,'svg'),q=document.createElementNS(S,'path');v.setAttribute('viewBox','0 0 24 24');v.setAttribute('aria-hidden','true');q.setAttribute('d',d);v.append(q);x.append(v,el('b','',a));L.append(x)})}
 works();
 {const h=new Date().getHours();$('hi').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Ankush Sir'}
 
 
 /* start */
-const needKey=()=>{if(IN)return;tab='set';list();$('menu').showModal()};
+const wide=matchMedia('(min-width:1000px)');
+const openMenu=()=>{if($('menu').open)return;wide.matches?$('menu').show():$('menu').showModal();document.body.classList.toggle('side',wide.matches)};
+const hide=()=>{$('menu').close();document.body.classList.remove('side')},shut=()=>{if(!wide.matches)hide();else if(tab==='set'){tab='chats';list()}};
+wide.addEventListener('change',()=>{hide();if(wide.matches){list();openMenu()}});
+const needKey=()=>{if(IN)return;tab='set';list();openMenu()};
 const ls={get:k=>{try{return localStorage.getItem('ankushai.'+k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem('ankushai.'+k):localStorage.setItem('ankushai.'+k,v)}catch{}}};
 const b64=f=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 /* asks the chosen AI service directly from this browser, with the owner's own key */
@@ -661,21 +675,21 @@ function standalone(){
   toast(filename+' downloaded. ',15000);if(navigator.canShare?.({files:[f]}))$('toast').append(btn('Share',()=>navigator.share({files:[f]}).catch(()=>{})))}};
  $('draw').value=ls.get('draw')||'f';$('foot').value=ls.get('foot')||'';$('prov').value=ls.get('prov')||'g';$('prov').onchange=keyed;keyed();
  $('b-setup').onclick=needKey;
- $('set').onsubmit=e=>{e.preventDefault();ls.set('draw',$('draw').value);ls.set('foot',$('foot').value.trim()||null);const k=$('akey').value.trim();if(!k&&!(ls.get('key')&&ls.get('prov')===$('prov').value)){$('akey').focus();return}if(k)ls.set('key',k);ls.set('prov',$('prov').value);$('akey').value='';keyed();$('menu').close();toast('Saved.');draw()};
- $('kdel').onclick=()=>{ls.set('key',null);keyed();toast('Key removed.');$('menu').close()};
+ $('set').onsubmit=e=>{e.preventDefault();ls.set('draw',$('draw').value);ls.set('foot',$('foot').value.trim()||null);const k=$('akey').value.trim();if(!k&&!(ls.get('key')&&ls.get('prov')===$('prov').value)){$('akey').focus();return}if(k)ls.set('key',k);ls.set('prov',$('prov').value);$('akey').value='';keyed();shut();toast('Saved.');draw()};
+ $('kdel').onclick=()=>{ls.set('key',null);keyed();toast('Key removed.');shut()};
  $('bk').onclick=e=>make(e.currentTarget,async()=>['Ankush AI backup.json',JSON.stringify(D)]);
  $('rs').onclick=()=>$('rsf').click();
- $('rsf').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());for(const k of['chats','notes','tasks'])for(const x of d[k])if(x&&typeof x.id==='string'&&!D[k].some(y=>y.id===x.id)&&(k==='chats'?Array.isArray(x.msgs):typeof x.text==='string'))put(k,x);toast('Backup restored.')}catch{toast('This is not a backup file.')}e.target.value='';$('menu').close()};
- for(const k of['chats','notes','tasks'])tx(k,'readonly',s=>s.getAll()).then(a=>{cols[k]=col(k);D[k]=[...D[k],...a.filter(x=>!D[k].some(y=>y.id===x.id))].sort((a,b)=>b.at-a.at)}).catch(()=>toast('Chats will not be saved. Is this an Incognito tab?',9000));
+ $('rsf').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());for(const k of['chats','notes','tasks'])for(const x of d[k])if(x&&typeof x.id==='string'&&!D[k].some(y=>y.id===x.id)&&(k==='chats'?Array.isArray(x.msgs):typeof x.text==='string'))put(k,x);toast('Backup restored.')}catch{toast('This is not a backup file.')}e.target.value='';shut()};
+ for(const k of['chats','notes','tasks'])tx(k,'readonly',s=>s.getAll()).then(a=>{cols[k]=col(k);D[k]=[...D[k],...a.filter(x=>!D[k].some(y=>y.id===x.id))].sort((a,b)=>b.at-a.at);if($('menu').open)list()}).catch(()=>toast('Chats will not be saved. Is this an Incognito tab?',9000));
  const SR=self.SpeechRecognition||self.webkitSpeechRecognition;
  {let r;const m=$('b-mic'),w=$('mic-t');m.hidden=false;m.onclick=()=>{if(r){r.stop();return}
   if(!SR){toast('The mic works in Chrome. Open this page there.');return}
   r=new SR;r.lang='hi-IN';r.interimResults=true;const was=$('box').value.trim();
   r.onresult=e=>{$('box').value=(was?was+' ':'')+[...e.results].map(x=>x[0].transcript).join('');grow()};
   r.onerror=e=>toast({'not-allowed':'Allow the microphone for this site in Chrome settings.','no-speech':'No voice heard. Tap Mic and speak again.',network:'The mic needs internet. Check your connection.','audio-capture':'No microphone was found.'}[e.error]||(e.error==='aborted'?'':'The mic stopped. Tap it again.'));
-  r.onend=()=>{r=null;w.textContent='Mic';m.setAttribute('aria-pressed',false)};
+  r.onend=()=>{r=null;w.textContent='';m.setAttribute('aria-pressed',false)};
   try{r.start();w.textContent='Stop';m.setAttribute('aria-pressed',true);toast('Listening… speak now')}catch{r=null}}}
- draw()}
+ draw();if(wide.matches){list();openMenu();$('box').focus()}}
 $('vx').onclick=()=>{$('view').close();$('vf').srcdoc=''};
 
 const use=n=>self.claude?.use?claude.use(n).catch(()=>null):Promise.resolve(null);
