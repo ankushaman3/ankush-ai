@@ -1,40 +1,43 @@
 <!DOCTYPE html>
 <html lang="hi"><head><meta charset="utf-8">
 <title>Ankush AI</title>
-<meta name="claude:search" content="A personal AI chat assistant in simple Hindi. A person types a question or attaches photos and files, gets a written answer, and can save it as PDF, Word, Excel or PowerPoint, or turn photos into a PDF. It keeps past chats, saved notes and a to-do list, with ready starters for letters, question papers and lesson plans. Teal chat app layout, similar to a chatbot or personal helper.">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b5563">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&display=swap">
+<meta name="claude:search" content="A personal AI chat assistant with an English interface that answers in Hindi or English. A person types a question or attaches photos and files, gets a written answer, and can save it as PDF, Word, Excel or PowerPoint, or turn photos into a PDF. It keeps past chats, saved notes and a to-do list, with ready starters for letters, question papers and lesson plans. Dark chat app layout over a photo of a hacker-style computer room, similar to a chatbot or personal helper.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c100e">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Mukta:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1d21);--ink:light-dark(#10272c,#eaf5f6);--soft:light-dark(#e4f1f2,#14323a);--mute:light-dark(#4a6469,#a5c0c5);--line:light-dark(#c5dcdf,#28505a);--top:#0b5563;--hot:#c93f1f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0c100e;--ink:#f1f5f2;--soft:#121815d9;--mute:#b3beb7;--line:#ffffff2e;--top:#274034;--ice:#74e595;--hot:#ff5a43}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(#070a08b0,#070a0826 22%,#070a0859 52%,#070a08e0 88%);transition:background-color .4s}body.chat::before{background-color:#070a08c7}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+body{margin:0;background:var(--bg) url(bg.jpg) 50% 45%/cover no-repeat;isolation:isolate;color:var(--ink);font:16px/1.6 Geist,Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
 button,textarea,input{font:inherit;color:inherit}
-button{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 14px;cursor:pointer}
+button{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 14px;cursor:pointer;font-weight:500}
+button:hover{border-color:var(--ice)}
 button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ff8a6b;outline-offset:2px}
 button[aria-pressed=true]{background:var(--top);color:#fff;border-color:var(--top)}
 button:disabled{opacity:.5}
-.go{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:700}
+.go{background:var(--hot);border-color:var(--hot);color:#230a03;font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{background:var(--top);color:#fff;padding:10px 16px;display:flex;gap:8px;align-items:center}
-header h1{margin:0;font-size:24px;line-height:1.1;flex:1}
-header button{background:transparent;border-color:#6fa3ad;color:#fff}
+header{padding:10px 16px;display:flex;gap:8px;align-items:center}header button,#groups button,.acts button:not(.go),.cs{background:var(--soft)}#groups button[aria-pressed=true]{background:var(--ice);color:#07130b;border-color:var(--ice)}
+header h1{margin:0;font-size:21px;font-weight:600;line-height:1;flex:1;white-space:nowrap}header h1 i{display:inline-block;width:8px;height:8px;background:var(--hot);margin-inline-start:4px}
+header button{font-size:14px;padding:2px 12px}#b-menu{padding:0;width:44px;display:grid;place-items:center}#stat{font-size:13px;color:var(--mute)}@media(max-width:430px){#stat{display:none}}
 main{flex:1;overflow-y:auto;padding:20px 16px}
 .w{max-width:780px;margin:auto}
-#hello h2{font-size:clamp(32px,8vw,46px);line-height:1.15;margin:8px 0 4px}
-#hello p{margin:0 0 20px;color:var(--mute)}
-#setup{background:var(--soft);padding:16px;border-radius:10px;margin-bottom:14px}#setup b{font-size:20px}#setup p{margin:0 0 10px}
-#starts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#starts button{text-align:start;background:var(--soft);border:0;padding:14px;line-height:1.35}
-#starts b{display:block;font-size:18px}#starts span{font-size:14px;color:var(--mute)}
-@media(min-width:680px){#starts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#hello{min-height:100%;display:flex;flex-direction:column;justify-content:end}main>.w{height:100%}#log:empty{display:none}
+#hello h2{font-size:clamp(32px,8.6vw,52px);font-weight:600;line-height:1.05;margin:0 0 16px;text-shadow:0 2px 18px #000}
+#setup{margin-bottom:14px}
+#groups{display:flex;gap:6px;margin-bottom:10px}#groups button{flex:1}
+#starts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#starts button{text-align:start;background:var(--soft);border-color:transparent;padding:8px 12px;line-height:1.25;display:flex;gap:10px;align-items:center;min-height:50px}#starts button:hover{border-color:var(--ice)}
+#starts svg{width:24px;height:24px;fill:none;stroke:var(--ice);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#starts b{font-size:15px;font-weight:500}
+@media(min-width:680px){#starts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
-<header><h1>Ankush AI</h1><button id="b-new">नई चैट</button><button id="b-menu">मेनू</button></header>
+<header><button id="b-menu" aria-label="Menu: history, new chat, settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><h1>Ankush AI<i></i></h1><span id="stat"></span><button id="b-new">New chat</button></header>
 <main id="main"><div class="w">
-<section id="hello"><h2>नमस्ते अंकुश सर</h2><p>नीचे से काम चुनिए, या सीधे लिखिए।</p><div id="setup" hidden><b>पहले एक बार AI key लगाइए</b><p>यह मुफ़्त है और एक ही बार करना है।</p><button class="go" id="b-setup">key लगाएँ</button></div><div id="starts"></div></section>
+<section id="hello"><div id="hero"><h2 id="hi">Hello, Ankush Sir</h2></div><div id="setup" hidden><button class="go" id="b-setup">Connect key</button></div><div id="groups" role="group" aria-label="Kind of work"></div><div id="starts"></div></section>
 <div id="log" aria-live="polite"></div>
 </div></main>
 <style>
@@ -44,83 +47,88 @@ main{flex:1;overflow-y:auto;padding:20px 16px}
 .ai p,.ai ul,.ai ol{margin:0 0 10px}.ai ul,.ai ol{padding-inline-start:24px}
 .ai pre{overflow-x:auto;background:var(--soft);padding:12px;border-radius:8px;font-size:14px}
 .ai .tb{overflow-x:auto}.ai table{border-collapse:collapse;font-size:15px}.ai td,.ai th{border:1px solid var(--line);padding:6px 9px;text-align:start}
-.ai blockquote{margin:0 0 10px;padding:8px 14px;background:var(--soft);border-radius:8px}.ai a,.src a{color:light-dark(#0b5563,#8fd6e2)}
+.ai blockquote{margin:0 0 10px;padding:8px 14px;background:var(--soft);border-radius:8px}.ai a,.src a{color:var(--ice)}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.acts button{font-size:14px;padding:2px 12px}
 .note{font-size:14px;color:var(--mute);margin:4px 0}.src{font-size:14px;margin:4px 0 10px}.src a{display:block}
-.wait{color:var(--mute);animation:p 1.4s infinite}@keyframes p{50%{opacity:.4}}
-footer{border-top:1px solid var(--line);padding:10px 16px 12px}
-#box{width:100%;resize:none;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:50px;max-height:34vh;display:block}
-.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.row button{padding:4px 8px;font-size:15px}.row .go{margin-inline-start:auto;padding-inline:20px;font-size:17px}
+.wait{color:var(--ice);font-weight:500;display:flex;gap:10px;align-items:center}.wait::before{content:'';width:22px;height:14px;background:linear-gradient(var(--hot) 0 0) 0 50%/4px 100%,linear-gradient(var(--ice) 0 0) 50% 50%/4px 100%,linear-gradient(var(--ice) 0 0) 100% 50%/4px 100%;background-repeat:no-repeat;animation:p .9s infinite linear}@keyframes p{0%,100%{background-size:4px 100%,4px 45%,4px 70%}33%{background-size:4px 40%,4px 100%,4px 45%}66%{background-size:4px 70%,4px 40%,4px 100%}}
+footer{padding:6px 12px 12px}#panel{border:1px solid var(--line);background:#101613f0;border-radius:14px;padding:6px 8px 8px}#panel:focus-within{border-color:var(--ice)}#panel textarea:focus-visible{outline:0}
+#box{width:100%;resize:none;border:0;background:none;padding:8px 8px;min-height:44px;max-height:34vh;display:block}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.row button{padding:2px 10px;font-size:14px;background:none}.row button[aria-pressed=true]{background:var(--top)}.row .go{margin-inline-start:auto;padding-inline:18px;font-size:15px;background:var(--hot)}
 #pics>div{display:flex;flex-direction:column;flex:none}#pics{display:flex;gap:8px;overflow-x:auto}#pics button{padding:0;border:0;flex:none;margin-bottom:8px;font-size:13px}#pics img{height:64px;display:block;border-radius:6px}
 #toast{font-size:14px;color:var(--mute);min-height:0}
 </style>
 <footer><div class="w"><div id="toast" role="status"></div><div id="pics"></div><div class="acts" id="pacts"></div>
-<textarea id="box" rows="1" maxlength="50000" aria-label="अपना सवाल लिखिए" placeholder="यहाँ लिखिए…"></textarea>
 <input id="file" type="file" multiple hidden>
-<div class="row"><button id="b-pic" hidden>फ़ाइल</button><button id="b-mic" hidden>बोलें</button><button id="b-web" aria-pressed="false" hidden>वेब खोज</button><button id="b-deep" aria-pressed="false">गहरी सोच</button><button id="b-go" class="go">भेजें</button></div>
+<div id="panel"><textarea id="box" rows="1" maxlength="50000" aria-label="Message" placeholder="Ask anything"></textarea>
+<div class="row"><button id="b-pic" hidden>Attach</button><button id="b-mic" hidden>Speak</button><button id="b-web" aria-pressed="false" hidden>Web</button><button id="b-deep" aria-pressed="false">Think</button><button id="b-go" class="go">Send</button></div></div>
 </div></footer>
 <style>
-dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(440px,100%);height:100%;max-height:none;max-width:none;margin:0 0 0 auto}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(400px,90%);height:100%;max-height:none;max-width:none;margin:0 auto 0 0}
 dialog::backdrop{background:#0009}
-.in{padding:14px 16px;height:100%;overflow-y:auto}.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.tabs #x{margin-inline-start:auto}
+.in{padding:14px 16px;height:100%;overflow-y:auto}.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.tabs button{flex:1;padding:2px 8px;font-size:14px}.top{display:flex;gap:8px;margin-bottom:12px}.top .go{flex:1}
 .item{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
 .item>:first-child{flex:1;overflow-wrap:anywhere}.item button:first-child{border:0;text-align:start;padding:6px 0;background:none}
 .item .del{font-size:14px;flex:none}.done{text-decoration:line-through;color:var(--mute)}
-#view{width:100%}#set label{display:block;font-weight:700;margin-top:10px}#set select,#set #akey,#set #foot{width:100%;min-height:46px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;border-radius:8px;padding:6px 10px}
+#view{width:100%;max-width:1200px;margin:0 auto}#set label{display:block;font-weight:700;margin-top:10px}#set select,#set #akey,#set #foot{width:100%;min-height:46px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;border-radius:8px;padding:6px 10px}
 #add{display:flex;gap:6px;margin-bottom:8px}#add input{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px}
 </style>
-<dialog id="menu" aria-label="मेनू"><div class="in">
-<div class="tabs"><button data-t="chats">चैट</button><button data-t="notes">याद</button><button data-t="tasks">काम</button><button data-t="set" hidden>सेटिंग</button><button id="x">बंद करें</button></div>
+<dialog id="menu" aria-label="Menu"><div class="in">
+<div class="top"><button class="go" id="m-new">New chat</button><button id="x">Close</button></div>
+<div class="tabs"><button data-t="chats">History</button><button data-t="notes">Memory</button><button data-t="tasks">Tasks</button><button data-t="set" hidden>Settings</button></div>
 <p class="note" id="hint"></p>
-<form id="add"><input id="addbox" maxlength="500" aria-label="नया जोड़ें"><button class="go">जोड़ें</button></form>
+<form id="add"><input id="addbox" maxlength="500" aria-label="Add new"><button class="go">Add</button></form>
 <div id="list"></div>
-<form id="set" hidden><label for="prov">AI सेवा</label><select id="prov"><option value="g">Google Gemini (मुफ़्त सीमा के साथ)</option><option value="a">Anthropic API (पैसे लगते हैं, बेहतर)</option></select>
+<form id="set" hidden><label for="prov">AI service</label><select id="prov"><option value="g">Google Gemini (free, with limits)</option><option value="a">Anthropic API (paid, stronger)</option></select>
 <p class="note" id="phelp"></p><label for="akey">API key</label><input id="akey" type="password" autocomplete="off" spellcheck="false">
-<p class="note">key सिर्फ़ इसी फ़ोन के ब्राउज़र में रहती है। इसे किसी को या GitHub पर मत डालिए।</p>
-<label for="draw">चित्र कहाँ से बनें</label><select id="draw"><option value="f">मुफ़्त चित्र (सीधे ऐप में)</option><option value="g">मुफ़्त चित्र + Gemini वाला बटन (पैसे लगते हैं)</option></select><p class="note">Gemini के चित्र के लिए Google में billing चालू होनी चाहिए। मुफ़्त वाले में चित्र का विवरण pollinations.ai को जाता है।</p>
-<label for="foot">PDF और PPT के नीचे की लाइन</label><input id="foot" maxlength="80" placeholder="जैसे: Created by Ankush Sir">
-<div class="acts"><button class="go">सेव करें</button><button type="button" id="kdel">key हटाएँ</button></div>
-<hr><p class="note">चैट, याद और काम इसी फ़ोन में सेव होते हैं। फ़ोन बदलने से पहले बैकअप ले लीजिए। बैकअप में फ़ोटो और फ़ाइलें नहीं जातीं।</p>
-<div class="acts"><button type="button" id="bk">बैकअप लें</button><button type="button" id="rs">बैकअप वापस लाएँ</button></div><input type="file" id="rsf" accept=".json" hidden></form>
+<p class="note">Never share this key.</p>
+<label for="draw">Image maker</label><select id="draw"><option value="f">Free images</option><option value="g">Free images + Gemini button (paid)</option></select><p class="note">Free images are made by pollinations.ai.</p>
+<label for="foot">Footer line on PDF and PPT</label><input id="foot" maxlength="80" placeholder="e.g. Created by Ankush Sir">
+<div class="acts"><button class="go">Save</button><button type="button" id="kdel">Remove key</button></div>
+<hr><p class="note">Saved on this device. Backup leaves out photos and files.</p>
+<div class="acts"><button type="button" id="bk">Back up</button><button type="button" id="rs">Restore backup</button></div><input type="file" id="rsf" accept=".json" hidden></form>
 </div></dialog>
-<dialog id="view" aria-label="पेज देखें"><div class="in" style="display:flex;flex-direction:column;gap:10px"><button id="vx" style="align-self:end">बंद करें</button><iframe id="vf" sandbox="allow-scripts" title="बना हुआ पेज" style="flex:1;border:1px solid var(--line);background:#fff"></iframe></div></dialog>
+<dialog id="view" aria-label="Preview page"><div class="in" style="display:flex;flex-direction:column;gap:10px"><button id="vx" style="align-self:end">Close</button><iframe id="vf" sandbox="allow-scripts" title="Page preview" style="flex:1;border:1px solid var(--line);background:#fff"></iframe></div></dialog>
 <style>
 figure{margin:0 0 12px}figure img{max-width:100%;max-height:420px;border-radius:10px;display:block}figcaption{font-size:13px;color:var(--mute);margin:3px 0}
 .cs{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;padding:2px 6px}.lk{font-size:14px;align-self:center;padding:8px 4px}
-#ed{width:min(560px,100%)}#ec{max-width:100%;max-height:45vh;display:block;margin:0 auto 10px}#ed label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}#ed label span{width:96px;flex:none}#ed input[type=range]{flex:1;accent-color:var(--top)}#e-tx{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px}#e-bw{width:22px;height:22px}
+#ed{width:min(560px,100%);margin:0 auto}#ec{max-width:100%;max-height:45vh;display:block;margin:0 auto 10px}#ed label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}#ed label span{width:96px;flex:none}#ed input[type=range]{flex:1;accent-color:var(--top)}#e-tx{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px}#e-bw{width:22px;height:22px}
 </style>
-<dialog id="ed" aria-label="फ़ोटो सुधारें"><div class="in"><div class="acts"><button class="go" id="e-ok">हो गया</button><button id="e-rot">घुमाएँ</button><button id="e-doc">कागज़ साफ़ करें</button><button id="e-x">बंद करें</button></div><canvas id="ec"></canvas>
-<label><span>रोशनी</span><input type="range" id="e-br" min="40" max="200"></label><label><span>कंट्रास्ट</span><input type="range" id="e-co" min="50" max="250"></label>
-<label><span>बाएँ से काटें</span><input type="range" id="e-l" max="45"></label><label><span>दाएँ से काटें</span><input type="range" id="e-r" max="45"></label><label><span>ऊपर से काटें</span><input type="range" id="e-t" max="45"></label><label><span>नीचे से काटें</span><input type="range" id="e-b" max="45"></label>
-<label><span>फ़ोटो पर लिखें</span><input id="e-tx" maxlength="80"></label><label><span>ब्लैक-व्हाइट</span><input type="checkbox" id="e-bw"></label></div></dialog>
+<dialog id="ed" aria-label="Edit photo"><div class="in"><div class="acts"><button class="go" id="e-ok">Done</button><button id="e-rot">Rotate</button><button id="e-doc">Clean document</button><button id="e-x">Close</button></div><canvas id="ec"></canvas>
+<label><span>Brightness</span><input type="range" id="e-br" min="40" max="200"></label><label><span>Contrast</span><input type="range" id="e-co" min="50" max="250"></label>
+<label><span>Crop left</span><input type="range" id="e-l" max="45"></label><label><span>Crop right</span><input type="range" id="e-r" max="45"></label><label><span>Crop top</span><input type="range" id="e-t" max="45"></label><label><span>Crop bottom</span><input type="range" id="e-b" max="45"></label>
+<label><span>Caption</span><input id="e-tx" maxlength="80"></label><label><span>Black & white</span><input type="checkbox" id="e-bw"></label></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const STARTS=[
- ['रंगीन PDF','चित्रों के साथ','इस विषय पर रंगीन और सुंदर नोट्स बनाओ, चित्रों के साथ।\nविषय: \nकक्षा: '],
- ['चित्र बनाओ','AI से फ़ोटो','यह चित्र बनाओ: \n'],
- ['फ़ाइल बदलो','PPT, Word, Excel, PDF','साथ लगी फ़ाइल में यह बदलाव करो: \n'],
- ['छुट्टी आवेदन','BEO के नाम','प्रखंड शिक्षा पदाधिकारी, रजौली के नाम छुट्टी का आवेदन लिखो।\nकब से कब तक: \nकारण: '],
- ['प्रश्न पत्र','MCQ, छोटे-बड़े सवाल','बिहार बोर्ड के हिसाब से प्रश्न पत्र बनाओ, उत्तर कुंजी के साथ।\nकक्षा: \nविषय और पाठ: \nकितने सवाल: '],
- ['पाठ योजना','कक्षा के लिए','एक 40 मिनट की पाठ योजना बनाओ।\nकक्षा: \nविषय और पाठ: '],
- ['M.Ed. उत्तर','भूमिका से निष्कर्ष','इस M.Ed. प्रश्न का विस्तार से हिंदी में उत्तर लिखो। भूमिका, परिभाषा, मुख्य बिंदु, उदाहरण और निष्कर्ष रखना।\nप्रश्न: '],
- ['स्कूल पत्र','सूचना, नोटिस','स्कूल की ओर से एक पत्र लिखो।\nकिसे: \nविषय: \nक्या बताना है: '],
- ['PPT बनाओ','स्लाइड तैयार','इस विषय पर रंगीन PPT बनाओ, चित्रों के साथ, 10 स्लाइड।\nविषय: \nकक्षा: '],
- ['Excel सूची','टेबल, जोड़ के साथ','इसकी Excel सूची बनाओ, जोड़ के फ़ॉर्मूले के साथ।\nकिसकी सूची: \nकौन से कॉलम: '],
- ['वेब पेज','HTML फ़ाइल','एक सुंदर वेब पेज बनाओ जो मोबाइल पर अच्छा चले।\nकिस काम का: '],
- ['WhatsApp संदेश','भेजने लायक','WhatsApp ग्रुप के लिए छोटा और साफ़ संदेश लिखो।\nबात: '],
- ['अनुवाद','हिंदी ↔ English','इसका अनुवाद करो (हिंदी हो तो English में, English हो तो हिंदी में):\n'],
- ['English समझाओ','बच्चों की भाषा में','इसे कक्षा 9-10 के बच्चों को आसान हिंदी में समझाओ, 5 उदाहरण और 5 अभ्यास प्रश्न दो:\n']];
+const WORK={
+ Create:[
+  ['Color PDF','Notes with images','M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h4','इस विषय पर रंगीन और सुंदर नोट्स बनाओ, चित्रों के साथ।\nविषय: \nकक्षा: '],
+  ['Presentation','Slides with images','M4 5h16v11H4zM12 16v4M8 20h8M8 12l3-3 2 2 3-3','इस विषय पर रंगीन PPT बनाओ, चित्रों के साथ, 10 स्लाइड।\nविषय: \nकक्षा: '],
+  ['Image','Poster, cartoon, scene','M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01','यह चित्र बनाओ: \n'],
+  ['Edit a file','PPT, Word, Excel, PDF','M4 20h4L19 9l-4-4L4 16zM13 7l4 4','साथ लगी फ़ाइल में यह बदलाव करो: \n'],
+  ['Spreadsheet','Tables with formulas','M4 5h16v14H4zM4 10h16M4 15h16M10 5v14','इसकी Excel सूची बनाओ, जोड़ के फ़ॉर्मूले के साथ।\nकिसकी सूची: \nकौन से कॉलम: '],
+  ['Web page','Ready HTML file','M8 7l-5 5 5 5M16 7l5 5-5 5M13 5l-2 14','एक सुंदर वेब पेज बनाओ जो मोबाइल पर अच्छा चले।\nकिस काम का: ']],
+ Teach:[
+  ['Question paper','MCQ, short, long','M6 3h12v18H6zM9 8h6M9 12h6M9 16h3','बिहार बोर्ड के हिसाब से प्रश्न पत्र बनाओ, उत्तर कुंजी के साथ।\nकक्षा: \nविषय और पाठ: \nकितने सवाल: '],
+  ['Lesson plan','40-minute class','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4','एक 40 मिनट की पाठ योजना बनाओ।\nकक्षा: \nविषय और पाठ: '],
+  ['Explain English','Examples and practice','M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-5a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h5z','इसे कक्षा 9-10 के बच्चों को आसान हिंदी में समझाओ, 5 उदाहरण और 5 अभ्यास प्रश्न दो:\n'],
+  ['M.Ed. answer','Full-length, in Hindi','M3 9l9-5 9 5-9 5zM7 11v5c3 3 7 3 10 0v-5','इस M.Ed. प्रश्न का विस्तार से हिंदी में उत्तर लिखो। भूमिका, परिभाषा, मुख्य बिंदु, उदाहरण और निष्कर्ष रखना।\nप्रश्न: ']],
+ Write:[
+  ['Leave application','To the BEO','M4 6h16v12H4zM4 7l8 6 8-6','प्रखंड शिक्षा पदाधिकारी, रजौली के नाम छुट्टी का आवेदन लिखो।\nकब से कब तक: \nकारण: '],
+  ['School letter','Notice, circular','M4 10v4h3l7 4V6l-7 4zM18 9v6','स्कूल की ओर से एक पत्र लिखो।\nकिसे: \nविषय: \nक्या बताना है: '],
+  ['WhatsApp message','Ready to send','M4 5h16v11H10l-5 4v-4H4z','WhatsApp ग्रुप के लिए छोटा और साफ़ संदेश लिखो।\nबात: '],
+  ['Translate','Hindi ↔ English','M4 8h13l-3-3M20 16H7l3 3','इसका अनुवाद करो (हिंदी हो तो English में, English हो तो हिंदी में):\n']]};
+let group='Create';
 const rules=(web,c)=>`तुम "Ankush AI" हो, अंकुश सर के निजी असिस्टेंट। नीचे के नियम हर जवाब पर लागू हैं।
-- सीधा जवाब पहले, भूमिका नहीं। आसान, आज की बोलचाल वाली हिंदी। छोटे सवाल का छोटा जवाब; पत्र, प्रश्न पत्र, नोट्स या M.Ed. उत्तर पूरा और विस्तार से। वे English माँगें तो English में।
+- सीधा जवाब पहले, भूमिका नहीं। आसान, आज की बोलचाल वाली हिंदी, जिसमें आम English शब्द चलते हैं। छोटे सवाल का छोटा जवाब; पत्र, प्रश्न पत्र, नोट्स या M.Ed. उत्तर पूरा और विस्तार से। वे English माँगें तो English में।
 - काम सीधे करो। जो जानकारी न मिले उसकी जगह ______ छोड़ो और अंत में एक लाइन में बताओ कि क्या भरना है। नाम, तारीख, आँकड़े, नियम संख्या या संदर्भ कभी मत गढ़ो।
 - भेजने से पहले हिसाब, उत्तर कुंजी, वर्तनी और तथ्य खुद जाँचो। पक्का न हो तो साफ़ कहो। उनकी बात में गलती दिखे तो नरमी से बताओ, झूठी तारीफ़ नहीं।
 - किताब के पाठ या कविता की हूबहू नकल मत करो, अपने शब्दों में समझाओ।
-- जवाब के नीचे बटन से फ़ाइल बनती है: रंगीन PDF, सादी PDF, Word, PPT (जवाब में शीर्षक हों तब), Excel (जवाब में टेबल हो तब), HTML (html कोड हो तब)। फ़ाइल माँगी जाए तो पूरी सामग्री लिखो और एक छोटी लाइन में बताओ कि नीचे कौन सा बटन दबाना है; रंग "रंग" वाले बटन से बदलता है। कभी मत कहो कि PDF नहीं बन सकती या Word से बदलिए।
-- PDF/Word के लिए: सिर्फ़ दस्तावेज़ की सामग्री लिखो, ऊपर बातचीत मत लिखो। फ़ोटो को टाइप करके PDF माँगें तो फ़ोटो का लिखा वैसा ही उतारो; जो न पढ़ा जाए वहाँ [अस्पष्ट]। फ़ोटो जैसी है वैसी PDF चाहिए तो बताओ कि सवाल के नीचे "फ़ोटो की PDF" बटन है।
+- जवाब के नीचे बटन से फ़ाइल बनती है: "Color PDF", "Plain PDF", "Word", "PPT" (जवाब में शीर्षक हों तब), "Excel" (जवाब में टेबल हो तब), "HTML file" (html कोड हो तब)। फ़ाइल माँगी जाए तो पूरी सामग्री लिखो और एक छोटी लाइन में बताओ कि नीचे कौन सा बटन दबाना है; रंग "Color" वाले बटन से बदलता है। क्या हो सकता है और क्या नहीं, इसकी सूची बिना पूछे मत दो। कभी मत कहो कि PDF नहीं बन सकती या Word से बदलिए।
+- PDF/Word के लिए: सिर्फ़ दस्तावेज़ की सामग्री लिखो, ऊपर बातचीत मत लिखो। फ़ोटो को टाइप करके PDF माँगें तो फ़ोटो का लिखा वैसा ही उतारो; जो न पढ़ा जाए वहाँ [अस्पष्ट]। फ़ोटो जैसी है वैसी PDF चाहिए तो बताओ कि सवाल के नीचे "Photos to PDF" बटन है।
 - PPT के लिए: पहली लाइन "# शीर्षक", फिर हर स्लाइड "## स्लाइड का नाम" और 4-6 छोटे बिंदु। Excel के लिए: एक markdown टेबल, पहली पंक्ति कॉलम के नाम; जोड़ के लिए =SUM(C2:C11) जैसा फ़ॉर्मूला (डेटा पंक्ति 2 से शुरू)। वेब पेज के लिए: एक पूरी html फ़ाइल एक ही html कोड ब्लॉक में।
 ${IN?'':`- चित्र: अलग लाइन में अकेला निशान लिखो, चित्र अपने आप लग जाएगा। असली चीज़, जगह, जानवर, यंत्र या ऐतिहासिक व्यक्ति के लिए [[PHOTO: 2-4 English search words]]। कहानी, कार्टून, पोस्टर, काल्पनिक दृश्य के लिए [[DRAW: detailed English description, style, colours, no text in image]]। साथ भेजी फ़ोटो लगाने के लिए [[MY: 1]], [[MY: 2]]। भेजी फ़ोटो में AI से बदलाव के लिए [[EDIT: 1 | English instruction]]।
 - चित्र, फ़ोटो, पोस्टर या कार्टून बनाने को कहें तो खुद बनाओ: एक छोटी लाइन और फिर अलग लाइन में [[DRAW: ...]] (बारीक English विवरण)। कभी मत कहो कि तुम चित्र नहीं बना सकते या Gemini, Canva जैसे किसी दूसरे ऐप में बनाइए।
@@ -153,8 +161,8 @@ function put(k,o){const i=D[k].findIndex(x=>x.id===o.id);if(i<0)D[k].unshift(o);
  if($('menu').open)list();
  if(!cols[k])return Promise.resolve();
  const b=strip(o);
- return q=q.then(()=>cols[k].doc(o.id).set(b)).catch(e=>toast(e.code==='quota_exceeded'?'जगह भर गई है। कुछ पुरानी चैट हटाइए।':'सेव नहीं हो पाया। इंटरनेट देखिए।'))}
-function drop(k,id){const x0=D[k].find(x=>x.id===id);D[k]=D[k].filter(x=>x.id!==id);if(cols[k])q=q.then(()=>cols[k].doc(id).delete()).catch(()=>toast('हट नहीं पाया। फिर कोशिश कीजिए।'));
+ return q=q.then(()=>cols[k].doc(o.id).set(b)).catch(e=>toast(e.code==='quota_exceeded'?'Storage is full. Delete some old chats.':'Could not save. Check your internet.'))}
+function drop(k,id){const x0=D[k].find(x=>x.id===id);D[k]=D[k].filter(x=>x.id!==id);if(cols[k])q=q.then(()=>cols[k].doc(id).delete()).catch(()=>toast('Could not delete. Try again.'));
  if(k==='chats'&&x0)fsDel(x0.msgs.flatMap(m=>[...(m.bl||[]),...(m.f||[]).map(f=>f.id),...(m.outs||[]).map(f=>f.id)]).filter(Boolean).map(i=>'file:'+i));
  if(k==='chats'&&cur?.id===id){busy?.abort();cur=null;draw()}list()}
 
@@ -164,40 +172,40 @@ function md(n,t,live){t=alone(t);if(!self.marked||!self.DOMPurify){n.textContent
  figs(n,live);n.querySelectorAll('table').forEach(x=>{const w=el('div','tb');x.replaceWith(w);w.append(x)})}
 const btn=(t,f)=>{const b=el('button','',t);b.onclick=()=>f(b);return b};
 function bubble(m,last){const f=document.createDocumentFragment();
- if(m.r==='user'){f.append(el('div','me',m.t+(m.img?`\n[फ़ोटो/PDF: ${m.img}]`:'')+(m.f||[]).map(x=>`\n[फ़ाइल: ${x.name}]`).join('')));const P=(blobs.get(m)||[]).filter(isImg);if(P.length&&dl){const r=el('div','acts');r.style.justifyContent='end';picBtns(r,P,m.t);f.append(r)}return f}
+ if(m.r==='user'){f.append(el('div','me',m.t+(m.img?`\n[Photos/PDF: ${m.img}]`:'')+(m.f||[]).map(x=>`\n[File: ${x.name}]`).join('')));const P=(blobs.get(m)||[]).filter(isImg);if(P.length&&dl){const r=el('div','acts');r.style.justifyContent='end';picBtns(r,P,m.t);f.append(r)}return f}
  const a=el('div','ai');md(a,m.t);f.append(a);
  (m.did||[]).forEach(x=>f.append(el('div','note',x)));
- if(m.src?.length){const s=el('div','src','स्रोत');m.src.forEach(x=>{if(/^https?:\/\//.test(x.url)){const l=el('a','',x.title||x.url);l.href=x.url;l.target='_blank';l.rel='noopener';s.append(l)}});f.append(s)}
+ if(m.src?.length){const s=el('div','src','Sources');m.src.forEach(x=>{if(/^https?:\/\//.test(x.url)){const l=el('a','',x.title||x.url);l.href=x.url;l.target='_blank';l.rel='noopener';s.append(l)}});f.append(s)}
  if(m.cut)f.append(el('div','note',m.cut));
  const r=el('div','acts');
- r.append(btn('कॉपी करें',b=>navigator.clipboard.writeText(m.t.replace(MKG,'').trim()).then(()=>{b.textContent='कॉपी हो गया';setTimeout(()=>b.textContent='कॉपी करें',1500)},()=>toast('कॉपी नहीं हुआ। लिखा हुआ दबाकर चुनिए।'))));
+ r.append(btn('Copy',b=>navigator.clipboard.writeText(m.t.replace(MKG,'').trim()).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>toast('Could not copy. Press and hold the text to select it.'))));
  if(dl)fileBtns(r,m.t,m.outs);
- if(!IN&&self.speechSynthesis)r.append(btn('सुनें',b=>speak(m.t.replace(MKG,''),b)));
- if(last&&!busy){if(m.cut)r.append(btn('आगे लिखो',()=>send('जहाँ रुके थे, ठीक वहीं से आगे लिखो।')));
-  r.append(btn('दोबारा लिखो',()=>{cur.msgs.pop();ask(cur)}),btn('सवाल बदलें',()=>{cur.msgs.pop();const u=cur.msgs.pop();$('box').value=u?.t||'';grow();save(cur);draw();$('box').focus()}))}
+ if(!IN&&self.speechSynthesis)r.append(btn('Listen',b=>speak(m.t.replace(MKG,''),b)));
+ if(last&&!busy){if(m.cut)r.append(btn('Continue',()=>send('जहाँ रुके थे, ठीक वहीं से आगे लिखो।')));
+  r.append(btn('Regenerate',()=>{cur.msgs.pop();ask(cur)}),btn('Edit prompt',()=>{cur.msgs.pop();const u=cur.msgs.pop();$('box').value=u?.t||'';grow();save(cur);draw();$('box').focus()}))}
  f.append(r);return f}
-function draw(){const L=$('log');L.textContent='';$('hello').hidden=!!cur?.msgs.length;
+function draw(){const L=$('log');L.textContent='';$('hello').hidden=!!cur?.msgs.length;document.body.classList.toggle('chat',!!cur?.msgs.length);
  cur?.msgs.forEach((m,i)=>L.append(bubble(m,i===cur.msgs.length-1)));
  if(cur?.live)L.append(cur.live);
- else if(cur?.msgs.at(-1)?.r==='user'&&!busy){const r=el('div','acts');r.append(btn('फिर कोशिश करें',()=>ask(cur)));L.append(r)}
+ else if(cur?.msgs.at(-1)?.r==='user'&&!busy){const r=el('div','acts');r.append(btn('Try again',()=>ask(cur)));L.append(r)}
  $('main').scrollTop=cur?.msgs.length?1e9:0}
 function save(c){c.at=Date.now();
  while(new Blob([JSON.stringify(c.msgs)]).size>(IN?220000:4e6)&&c.msgs.length>2)c.msgs.shift();
  const {live,...o}=c;D.chats=D.chats.filter(x=>x.id!==c.id);return put('chats',o)}
-function state(){const b=$('b-go');b.textContent=busy?'रोकें':'भेजें';b.disabled=IN&&!busy&&!sample}
+function state(){$('stat').textContent=busy?'Working':sample?'Ready':'';const b=$('b-go');b.textContent=busy?'Stop':'Send';b.disabled=IN&&!busy&&!sample}
 
-const MSG={bad_key:'API key सही नहीं है। मेनू > सेटिंग में दोबारा लगाइए।',no_search:'इस key पर वेब खोज उपलब्ध नहीं है (मुफ़्त key में नहीं मिलती)। वेब खोज बंद करके पूछिए।',offline:'इंटरनेट नहीं है या AI सेवा तक पहुँच नहीं हुई।',not_granted:'AI चलाने की अनुमति नहीं मिली। पेज दोबारा खोलकर अनुमति दीजिए।',sampling_disabled:'इस खाते पर AI अभी उपलब्ध नहीं है।',rate_limited:'अभी सीमा पूरी हो गई है। थोड़ी देर बाद कोशिश कीजिए।',session_expired:'दोबारा साइन इन कीजिए।',image_rejected:'यह फ़ोटो नहीं चली। दूसरी फ़ोटो लगाइए।',images_unavailable:'यहाँ फ़ोटो नहीं भेजी जा सकती।',refused:'इस सवाल का जवाब नहीं दिया जा सका। दूसरे ढंग से पूछिए।',prompt_too_large:'लिखा हुआ बहुत लंबा है। छोटा करके भेजिए।',empty_completion:'जवाब खाली आया। सवाल थोड़ा बदलकर पूछिए।'};
+const MSG={bad_key:'This API key is not valid. Add it again in Menu > Settings.',no_search:'Web search is not available on a free key. Turn it off and ask again.',offline:'No internet, or the AI service could not be reached.',not_granted:'AI access was not allowed. Reopen the page and allow it.',sampling_disabled:'AI is not available on this account right now.',rate_limited:'You have reached the limit for now. Try again later.',session_expired:'Please sign in again.',image_rejected:'This photo did not work. Try another one.',images_unavailable:'Photos cannot be sent here.',refused:'This could not be answered. Try asking another way.',prompt_too_large:'This is too long. Shorten it and send again.',empty_completion:'The answer came back empty. Change the question a little.'};
 const seen=t=>t.replace(/```edit[\s\S]*?(```|$)/g,'').replace(/\[\[(NOTE|TASK|DONE):[^\]]*(\]\]|$)/g,'').trimEnd();
 function act(t,did){for(const [,k,v0] of t.matchAll(/\[\[(NOTE|TASK|DONE):([^\]]*)\]\]/g)){const v=v0.trim().slice(0,500);if(!v)continue;
- if(k==='NOTE'){put('notes',{id:uid(),text:v,at:Date.now()});did.push('याद में जोड़ा: '+v)}
- else if(k==='TASK'){put('tasks',{id:uid(),text:v,done:false,at:Date.now()});did.push('काम जोड़ा: '+v)}
- else{const x=D.tasks.find(x=>x.id===v);if(x){put('tasks',{...x,done:true});did.push('पूरा हुआ: '+x.text)}}}}
+ if(k==='NOTE'){put('notes',{id:uid(),text:v,at:Date.now()});did.push('Saved to memory: '+v)}
+ else if(k==='TASK'){put('tasks',{id:uid(),text:v,done:false,at:Date.now()});did.push('Task added: '+v)}
+ else{const x=D.tasks.find(x=>x.id===v);if(x){put('tasks',{...x,done:true});did.push('Task done: '+x.text)}}}}
 async function ask(c){
  if(busy)return;const wish=!IN&&/^यह चित्र बनाओ:\s*(\S[\s\S]*)/.exec(c.msgs.at(-1)?.t||'')?.[1];if(!sample&&wish){c.msgs.push({r:'ai',t:drawLine(wish)});save(c);draw();return}if(!sample){needKey();return}
  const imgs=blobs.get(c.msgs.at(-1))||[];
  const ctl=busy=new AbortController(), did=[], w=web&&!imgs.length;
- if(web&&imgs.length)toast('फ़ोटो या फ़ाइल के साथ वेब खोज नहीं चलती, इसलिए उसे देखकर जवाब दे रहा हूँ।');
- const live=c.live=el('div','ai');live.append(el('span','wait',w?'वेब पर खोज रहा हूँ…':'सोच रहा हूँ…'));
+ if(web&&imgs.length)toast('Web search does not run with attachments, so this answer uses the attachment only.');
+ const live=c.live=el('div','ai');live.append(el('span','wait',w?'Searching the web':'Thinking'));
  state();draw();save(c);
  for(const m of c.msgs.slice(-6))if(m.bl&&!blobs.has(m)){const B=(await Promise.all(m.bl.map(i=>fsGet('file:'+i)))).filter(Boolean);if(B.length)blobs.set(m,B)}
  const photos=(blobs.get([...c.msgs].reverse().find(m=>m.r==='user'&&(blobs.get(m)||[]).some(isImg)))||[]).filter(isImg),new1=latest(c);
@@ -205,16 +213,16 @@ async function ask(c){
  for(const m of c.msgs.slice(w?-4:-30).reverse()){const f=[...(m.f||[]),...(m.outs||[])].map(f=>`\n\n[फ़ाइल: ${f.name}]\n${new1.get(f.name)===f?f.text:'(पुराना रूप; नया रूप आगे है)'}`).join(''),B=blobs.get(m);n+=m.t.length+f.length;if(h.length&&n>(IN?60000:160000))break;
   if(m.r==='ai'&&f)h.unshift({role:'user',content:'[बदलाव के बाद फ़ाइल का नया रूप]'+f});
   h.unshift({role:m.r==='user'?'user':'assistant',content:m.t+(m.r==='user'?f:'')+(m.img&&m!==c.msgs.at(-1)&&(IN||!B)?'\n[पहले भेजी फ़ोटो अब उपलब्ध नहीं]':''),...(!IN&&B?{b:B}:{})})}
- const o={cache:false,signal:ctl.signal,modelTier:deep?'complex':'default',onText:({text})=>{const m=$('main'),end=m.scrollHeight-m.scrollTop-m.clientHeight<90;md(live,seen(text)+(/```edit/.test(text)?'\n\n*बदलाव लिख रहा हूँ…*':''),true);if(end&&c===cur)m.scrollTop=1e9}};
+ const o={cache:false,signal:ctl.signal,modelTier:deep?'complex':'default',onText:({text})=>{const m=$('main'),end=m.scrollHeight-m.scrollTop-m.clientHeight<90;md(live,seen(text)+(/```edit/.test(text)?'\n\n*Writing the changes…*':''),true);if(end&&c===cur)m.scrollTop=1e9}};
  if(imgs.length)o.images=imgs;
  if(w)o.webSearch=true;
  const add=(t,x={})=>c.msgs.push({r:'ai',t,...(did.length?{did}:{}),...x});
  try{const r=await sample([{role:'user',content:rules(w,c)},...h],o);
   let ans=r.text,outs=[];if(!w){act(ans,did);ans=await keepMine(ans,photos);outs=await applyEdits(c,ans,photos,did)}
-  add(seen(ans)||(outs.length?'बदलाव हो गए। नई फ़ाइल नीचे है।':'ठीक है।'),{...(outs.length?{outs}:{}),...(r.truncated?{cut:'जवाब लंबा था, बीच में रुक गया।'}:{}),...(r.sources?.length?{src:r.sources.slice(0,8).map(s=>({url:String(s.url),title:String(s.title||'')}))}:{})});
- }catch(e){if(e.text)add(seen(e.text)||'…',{cut:e.code==='cancelled'?'यहीं रोका गया।':'जवाब बीच में टूट गया।'});
+  add(seen(ans)||(outs.length?'Changes made. The new file is below.':'Done.'),{...(outs.length?{outs}:{}),...(r.truncated?{cut:'The answer was long and stopped midway.'}:{}),...(r.sources?.length?{src:r.sources.slice(0,8).map(s=>({url:String(s.url),title:String(s.title||'')}))}:{})});
+ }catch(e){if(e.text)add(seen(e.text)||'…',{cut:e.code==='cancelled'?'Stopped.':'The answer was interrupted.'});
   if(wish&&!e.text&&['rate_limited','upstream_error','offline'].includes(e.code))add(drawLine(wish));
-  else if(e.code!=='cancelled')toast(MSG[e.code]||'जवाब नहीं आ पाया। फिर कोशिश कीजिए।',9000)}
+  else if(e.code!=='cancelled')toast(MSG[e.code]||'No answer came back. Try again.',9000)}
  delete c.live;busy=null;state();
  if(D.chats.some(x=>x.id===c.id))save(c);
  if(c===cur){const m=$('main'),y=m.scrollTop,end=m.scrollHeight-y-m.clientHeight<90;draw();if(!end)m.scrollTop=y}
@@ -225,21 +233,21 @@ const latest=c=>{const L=new Map;c.msgs.forEach(m=>[...(m.f||[]),...(m.outs||[])
 /* "photo 2" in the answer becomes a saved copy of that photo */
 async function keepMine(t,P){for(const m of [...t.matchAll(/\[\[(MY|EDIT):\s*(\d+)\s*(\|[^\]]*)?\]\]/g)]){const f=P[m[2]-1];if(!f){t=t.replace(m[0],'');continue}const id=uid();await fsPut('pic:MY:'+id,{blob:f});t=t.replace(m[0],`[[${m[1]}: ${id}${m[3]?' '+m[3]:''}]]`)}return t}
 async function applyEdits(c,t,P,did){const outs=[];
- for(const m of t.matchAll(/```edit\s*([\s\S]*?)(?:```|$)/g)){let J;try{J=JSON.parse(m[1])}catch{did.push('बदलाव पूरे नहीं लिखे गए। "दोबारा लिखो" दबाइए, या कम बदलाव एक बार में कहिए।');continue}
+ for(const m of t.matchAll(/```edit\s*([\s\S]*?)(?:```|$)/g)){let J;try{J=JSON.parse(m[1])}catch{did.push('The changes were cut off. Press Regenerate, or ask for fewer changes at once.');continue}
   for(const j of [J].flat()){const L=latest(c),f=L.get(j.file)||(L.size===1?[...L.values()][0]:null);const old=f&&f.id&&await fsGet('file:'+f.id);
-   if(!old||!Array.isArray(j.ops)||!j.ops.length){did.push('मूल फ़ाइल नहीं मिली। फ़ाइल दोबारा लगाकर कहिए।');continue}
+   if(!old||!Array.isArray(j.ops)||!j.ops.length){did.push('The original file was not found. Attach it again.');continue}
    try{const r=await change(old,f.name,j.ops,P,async n=>{const x=L.get(n);return x&&fsGet('file:'+x.id)});
-    if(r.bad.length)did.push('ये बदलाव नहीं लगे: '+[...new Set(r.bad)].join(', '));
+    if(r.bad.length)did.push('These changes did not apply: '+[...new Set(r.bad)].join(', '));
     if(r.bad.length>=j.ops.length)continue;
     const o={name:f.name,id:uid(),text:clip(await readable(r.blob,f.name)||f.text)};await fsPut('file:'+o.id,r.blob);outs.push(o)}
-   catch(e){did.push('फ़ाइल में बदलाव नहीं हो पाया।')}}}
+   catch(e){did.push('The file could not be changed.')}}}
  return outs}
 const clip=t=>t.length>45000?t.slice(0,45000)+'\n(आगे का हिस्सा लंबा है, दिखाया नहीं गया)':t;
 function send(t){const typed=t==null;t=(t??$('box').value).trim();
  if(busy)return;if(!sample&&!(!IN&&/^यह चित्र बनाओ:\s*\S/.test(t))){needKey();return}
  if(!t&&!pics.length&&!files.length)return;
  const im=typed?pics:[],fs=typed?files:[];if(typed){pics=[];files=[];thumbs()}
- cur??={id:uid(),title:(t||fs[0]?.name||'फ़ोटो').replace(/\s+/g,' ').slice(0,60),msgs:[]};
+ cur??={id:uid(),title:(t||fs[0]?.name||'Photo').replace(/\s+/g,' ').slice(0,60),msgs:[]};
  const m={r:'user',t:t||'इसे देखकर बताओ।',...(im.length?{img:im.length}:{}),...(fs.length?{f:fs.map(({name,text,blob})=>{const id=uid();fsPut('file:'+id,blob);return{name,text,id}})}:{})};
  if(im.length){blobs.set(m,im);m.bl=im.map(b=>{const i=uid();fsPut('file:'+i,b);if(b.type==='application/pdf')(m.f??=[]).push({name:b.name,id:i,text:'(यह PDF साथ में लगी है)'});return i})}
  cur.msgs.push(m);
@@ -263,24 +271,24 @@ function build(X,T,I){const [KA,KB]=theme();
   default:{const m=I.get(t);if(m){const z=Math.min(470/m.w,340/m.h);return[P([new X.ImageRun({data:m.d,transformation:{width:Math.round(m.w*z),height:Math.round(m.h*z)}})],{alignment:'center'}),...(m.credit?[P([new X.TextRun({text:m.credit,size:15,color:'666666'})],{alignment:'center'})]:[])]}if(MK.test((t.text||'').trim()))return[];return[P(runs(t.tokens||[t]))]}}});
  return new X.Document({styles:{default:{document:{run:{font,size:23}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,bottom:1134,left:1134,right:1134}}},children:go(T)}]})}
 const fname=x=>((cur?.title||'Ankush AI').replace(/[^\p{L}\p{M}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,50)||'document')+'.'+x;
-async function make(b,job){const t=b.textContent;b.disabled=true;b.textContent='बन रही है…';
+async function make(b,job){const t=b.textContent;b.disabled=true;b.textContent='Creating…';
  try{const [n,d]=await job();await dl.save({filename:n,data:d})}
- catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'यहाँ फ़ाइल सेव नहीं होती। पेज को Chrome में खोलिए।':e?.code==='lib'?'फ़ाइल बनाने का हिस्सा नहीं खुला। इंटरनेट देखकर फिर दबाइए।':'फ़ाइल नहीं बन पाई। फिर कोशिश कीजिए।',9000)}
+ catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'Files cannot be saved here. Open this page in Chrome.':e?.code==='lib'?'The file tool did not load. Check your internet and try again.':'The file could not be created. Try again.',9000)}
  b.disabled=false;b.textContent=t}
 const lex=t=>marked.lexer(t,{gfm:true,breaks:true});
 function fileBtns(r,t,outs){const T=self.marked?lex(alone(t)):[];
- (outs||[]).forEach(o=>{const b=btn('बदली हुई फ़ाइल: '+ext(o.name).toUpperCase(),b=>make(b,async()=>{const f=await fsGet('file:'+o.id);if(!f)throw{};return[o.name.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{M}\p{N} ._()-]/gu,' ')+' edited.'+ext(o.name),f]}));b.className='go';r.append(b)});
+ (outs||[]).forEach(o=>{const b=btn('Edited file: '+ext(o.name).toUpperCase(),b=>make(b,async()=>{const f=await fsGet('file:'+o.id);if(!f)throw{};return[o.name.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{M}\p{N} ._()-]/gu,' ')+' edited.'+ext(o.name),f]}));b.className='go';r.append(b)});
  const html=T.find(x=>x.type==='code'&&/^html/i.test(x.lang||''));
- if(html)r.append(btn('पेज देखें',()=>{$('vf').srcdoc=html.text;$('view').showModal()}),btn('HTML फ़ाइल',b=>make(b,async()=>[fname('html'),html.text])));
- r.append(btn('रंगीन PDF',b=>make(b,async()=>[fname('pdf'),await pdf(T,theme())])),btn('सादी PDF',b=>make(b,async()=>[fname('pdf'),await pdf(T)])));
+ if(html)r.append(btn('Preview page',()=>{$('vf').srcdoc=html.text;$('view').showModal()}),btn('HTML file',b=>make(b,async()=>[fname('html'),html.text])));
+ r.append(btn('Color PDF',b=>make(b,async()=>[fname('pdf'),await pdf(T,theme())])),btn('Plain PDF',b=>make(b,async()=>[fname('pdf'),await pdf(T)])));
  if(T.filter(x=>x.type==='heading').length>1)r.append(btn('PPT',b=>make(b,async()=>[fname('pptx'),await ppt(T)])));
  r.append(btn('Word',b=>make(b,async()=>{const X=await load('docx@8.5.0/build/index.umd.js','docx');return[fname('docx'),await X.Packer.toBlob(build(X,T,await grab(T)))]})));
  if(T.some(x=>x.type==='table'))r.append(btn('Excel',b=>make(b,async()=>[fname('xlsx'),await xlsx(T)])));
  r.append(colPick())}
 /* ---------- colourful PDF, PPT ---------- */
-const COL={'नीला':['1746A2','E6EEFB','E8590C'],'हरा':['146C43','E3F4EA','D9480F'],'लाल':['B3261E','FCE9E7','1D3557'],'बैंगनी':['6A1B9A','F3E6F8','00838F'],'गुलाबी':['AD1457','FCE4EC','283593'],'आसमानी':['0B5563','E0F2F4','C93F1F']};
-const theme=()=>COL[ls.get('col')]||COL['नीला'];
-function colPick(){const s=el('select','cs');s.setAttribute('aria-label','फ़ाइल का रंग');Object.keys(COL).forEach(k=>{const o=el('option','','रंग: '+k);o.value=k;s.append(o)});s.value=ls.get('col')||'नीला';s.onchange=()=>{ls.set('col',s.value);document.querySelectorAll('.cs').forEach(x=>x.value=s.value)};return s}
+const COL={'Blue':['1746A2','E6EEFB','E8590C'],'Green':['146C43','E3F4EA','D9480F'],'Red':['B3261E','FCE9E7','1D3557'],'Purple':['6A1B9A','F3E6F8','00838F'],'Pink':['AD1457','FCE4EC','283593'],'Teal':['0B5563','E0F2F4','C93F1F']};
+const theme=()=>COL[ls.get('col')]||COL.Blue;
+function colPick(){const s=el('select','cs');s.setAttribute('aria-label','File color');Object.keys(COL).forEach(k=>{const o=el('option','','Color: '+k);o.value=k;s.append(o)});s.value=COL[ls.get('col')]?ls.get('col'):'Blue';s.onchange=()=>{ls.set('col',s.value);document.querySelectorAll('.cs').forEach(x=>x.value=s.value)};return s}
 const PW=794,PH=1123,PM=60,Z=2.2,FF='Mukta,"Noto Sans Devanagari",sans-serif';
 const flat=(ts,s={})=>(ts||[]).flatMap(t=>t.type==='br'?[{t:'\n',...s}]:t.type==='strong'?flat(t.tokens,{...s,b:1}):t.type==='em'?flat(t.tokens,{...s,i:1}):t.tokens?flat(t.tokens,s):t.type==='html'&&/^<br/i.test(t.raw)?[{t:'\n',...s}]:[{t:un(t.text??t.raw??'').replace(MKG,''),...s}]);
 async function pdf(T,K){const J=(await load('jspdf@2.5.2/dist/jspdf.umd.min.js','jspdf')).jsPDF,I=await grab(T),foot=ls.get('foot')||'';
@@ -332,7 +340,7 @@ async function pairPpt(P,name){const p=await PPT();
  for(let i=0;i<P.length;i+=2){const s=p.addSlide();s.addText(name,{x:.3,y:.1,w:12.7,h:.7,fontFace:NF,fontSize:28,bold:true,align:'center',color:'0B5563'});
   for(const j of[0,1]){const m=await shrink(P[i+j],1800),k=Math.min(6.3/m.w,6.4/m.h),w=m.w*k,h=m.h*k,x=.3+j*6.45+(6.3-w)/2,y=.9+(6.4-h)/2;s.addImage({data:m.d,x,y,w,h});s.addText(j?'AFTER':'BEFORE',{x:x+.1,y:y+.1,w:1.7,h:.45,bold:true,fontSize:20,align:'center',color:'FFFFFF',fill:{color:j?'16803C':'C62828'}})}}
  return p.write({outputType:'blob'})}
-function picBtns(r,P,name){r.append(btn('फ़ोटो की PDF',b=>make(b,async()=>['Photo '+new Date().toLocaleDateString('en-CA')+'.pdf',await picPdf(P)])));
+function picBtns(r,P,name){r.append(btn('Photos to PDF',b=>make(b,async()=>['Photo '+new Date().toLocaleDateString('en-CA')+'.pdf',await picPdf(P)])));
  if(P.length%2===0)r.append(btn('Before-After PPT',b=>make(b,async()=>['Before After.pptx',await pairPpt(P,(name??$('box').value).trim().split('\n')[0].slice(0,90)||'विद्यालय का नाम')])))}
 const plain=k=>flat(k.tokens||[k]).map(r=>r.t).join('');
 async function ppt(T){const p=await PPT(),I=await grab(T),[A,B,E]=theme(),foot=ls.get('foot')||'';let s,title='',items=[],pic=[],n=0;
@@ -359,7 +367,7 @@ async function xlsx(T){const E=await load('exceljs@4.4.0/dist/exceljs.min.js','E
  return new Blob([await w.xlsx.writeBuffer()])}
 function speak(t,b){const S=speechSynthesis;if(S.speaking){S.cancel();return}
  const x=self.marked?lex(t).map(k=>k.type==='table'||k.type==='code'?'':(k.items||[k]).map(plain).join('। ')).join('। '):t,P=x.match(/[\s\S]{1,180}(?=[।.!?\s]|$)[।.!?]?/g)||[];
- P.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=/[\u0900-\u097f]/.test(p)?'hi-IN':'en-IN';if(i===P.length-1)u.onend=()=>b.textContent='सुनें';u.onerror=()=>b.textContent='सुनें';S.speak(u)});b.textContent='आवाज़ रोकें'}
+ P.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=/[\u0900-\u097f]/.test(p)?'hi-IN':'en-IN';if(i===P.length-1)u.onend=()=>b.textContent='Listen';u.onerror=()=>b.textContent='Listen';S.speak(u)});b.textContent='Stop audio'}
 
 /* ---------- changing an existing Word, PowerPoint, Excel or PDF file ---------- */
 const NW='http://schemas.openxmlformats.org/wordprocessingml/2006/main',NA='http://schemas.openxmlformats.org/drawingml/2006/main',NP='http://schemas.openxmlformats.org/presentationml/2006/main',NR='http://schemas.openxmlformats.org/officeDocument/2006/relationships',NK='http://schemas.openxmlformats.org/package/2006/relationships',NC='http://schemas.openxmlformats.org/package/2006/content-types',ND='http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
@@ -442,13 +450,13 @@ async function change(blob,name,ops,P,F){const k=ext(name),bad=[];
     const id='rAnk'+uid(),r=R.createElementNS(NK,'Relationship');r.setAttribute('Id',id);r.setAttribute('Type',NR+'/slide');r.setAttribute('Target','slides/'+f);R.documentElement.append(r);
     const n=Pd.createElementNS(NP,'p:sldId');n.setAttribute('id',Math.max(255,...all(Pd,NP,'sldId').map(e=>+e.getAttribute('id')))+1);n.setAttributeNS(NR,'r:id',id);if(o.after==='end'||o.after==null)s.s.parentNode.append(n);else(slides[o.after-1]||s).s.after(n);
     const T=all(doc,NA,'p').filter(p=>getT(p,NA).trim());(o.texts||[]).forEach((t,i)=>t!=null&&T[i]&&setT(T[i],NA,t));const G=all(doc,NP,'pic');for(const[i,my]of(o.pics||[]).entries())if(my&&G[i])await swap(path,G[i],my)}}
-  else throw 0}catch{bad.push(o.id||(o.slide?'स्लाइड '+o.slide:o.op||'?'))}
+  else throw 0}catch{bad.push(o.id||(o.slide?'slide '+o.slide:o.op||'?'))}
  for(const[p,d]of Object.entries(parts))if(d&&(Z.file(p)||d.documentElement.children.length))Z.file(p,xs(d));
  return{blob:await Z.generateAsync({type:'blob',compression:'DEFLATE'}),bad}}
 
 /* ---------- files and pictures kept in this browser ---------- */
 const mem=new Map;
-const fsPut=async(id,v)=>{mem.set(id,v);if(!IN)await tx('files','readwrite',s=>s.put(v,id)).catch(()=>toast('फ़ोन में जगह कम है, फ़ाइल सेव नहीं हुई।'))};
+const fsPut=async(id,v)=>{mem.set(id,v);if(!IN)await tx('files','readwrite',s=>s.put(v,id)).catch(()=>toast('Phone storage is low. The file was not saved.'))};
 const fsGet=async id=>mem.get(id)??(IN?null:await tx('files','readonly',s=>s.get(id)).catch(()=>null));
 const fsDel=ids=>ids.forEach(id=>{mem.delete(id);if(!IN)tx('files','readwrite',s=>s.delete(id)).catch(()=>{})});
 const MK=/^\[\[(PHOTO|DRAW|MY|EDIT):\s*([^\]]*)\]\]$/,MKG=/\[\[(PHOTO|DRAW|MY|EDIT):[^\]]*(\]\]|$)/g;
@@ -466,13 +474,13 @@ async function findPhoto(q,n){
   if(w.length<2)break}
  throw{code:'nopic'}}
 let line=Promise.resolve();
-const drawFree=(q,n)=>{const j=line.then(async()=>{let e;for(let i=0;i<3;i++){if(i)await new Promise(r=>setTimeout(r,4000*i));try{return await bget(`https://image.pollinations.ai/prompt/${encodeURIComponent(q.slice(0,900))}?width=1024&height=768&model=flux&safe=true&seed=${n*37+7+i}`)}catch(x){e=x}}throw e});line=j.catch(()=>{});return j.then(blob=>({blob,credit:'AI से बना चित्र'}))};
+const drawFree=(q,n)=>{const j=line.then(async()=>{let e;for(let i=0;i<3;i++){if(i)await new Promise(r=>setTimeout(r,4000*i));try{return await bget(`https://image.pollinations.ai/prompt/${encodeURIComponent(q.slice(0,900))}?width=1024&height=768&model=flux&safe=true&seed=${n*37+7+i}`)}catch(x){e=x}}throw e});line=j.catch(()=>{});return j.then(blob=>({blob,credit:'AI-generated image'}))};
 async function drawGemini(q,src){const key=ls.get('gkey')||(ls.get('prov')!=='a'&&ls.get('key'));if(!key)throw{code:'bad_key'};
  const input=src?[{type:'text',text:q},{type:'image',mime_type:'image/jpeg',data:(await shrink(src,1600)).d.split(',')[1]}]:q;
  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',signal:AbortSignal.timeout(150000),headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({model:'gemini-nano-banana-2.1',input,response_format:{type:'image',mime_type:'image/jpeg',image_size:'1K',...(src?{}:{aspect_ratio:'4:3'})}})});
  if(!r.ok)throw{code:r.status===429||r.status===403?'nobill':'nopic'};const j=await r.json();
  const im=j.output_image?.data?j.output_image:(j.steps||j.outputs||[]).flatMap(s=>s.content||[s]).filter(c=>c?.type==='image'&&c.data).pop();if(!im)throw{code:'nopic'};
- return{blob:await(await fetch(`data:${/^image\/\w+$/.test(im.mime_type)?im.mime_type:'image/jpeg'};base64,${im.data}`)).blob(),credit:'AI से बना चित्र'}}
+ return{blob:await(await fetch(`data:${/^image\/\w+$/.test(im.mime_type)?im.mime_type:'image/jpeg'};base64,${im.data}`)).blob(),credit:'AI-generated image'}}
 const going=new Map;
 /* how: undefined = saved or free, 'next' = another one, 'pay' = the person pressed the button */
 function getPic(kind,q,how){const id=`pic:${kind}:${q}`,g=id+(how||'');if(going.has(g))return going.get(g);
@@ -485,44 +493,44 @@ function getPic(kind,q,how){const id=`pic:${kind}:${q}`,g=id+(how||'');if(going.
   else r=await drawFree(q,n);
   r.n=n;await fsPut(id,r);return r})();
  going.set(g,p);p.catch(()=>{}).finally(()=>going.delete(g));return p}
-const PE={nopic:'चित्र अभी नहीं बन पाया। थोड़ी देर बाद "फिर कोशिश" दबाइए।',gone:'यह फ़ोटो अब उपलब्ध नहीं है।',nobill:'इस key पर Gemini की फ़ोटो चालू नहीं है। Google में billing चालू करनी होगी, या मुफ़्त वाला चित्र रखिए।',bad_key:'Gemini key नहीं लगी है।'};
+const PE={nopic:'The image could not be made just now. Press Try again in a while.',gone:'This photo is no longer available.',nobill:'Gemini images are not active on this key. Turn on billing at Google, or keep the free image.',bad_key:'No Gemini key is connected.'};
 function figs(n,live){n.querySelectorAll('p').forEach(p=>{const m=MK.exec(p.textContent.trim());if(!m)return;const[,kind,q0]=m,q=q0.trim(),f=el('figure');p.replaceWith(f);
- if(live){f.append(el('div','note','यहाँ चित्र आएगा'));return}
- let url;const show=how=>{f.textContent='';f.append(el('div','wait',how==='pay'||kind!=='PHOTO'?'चित्र बन रहा है…':'फ़ोटो ढूँढ रहा हूँ…'));
+ if(live){f.append(el('div','note','Image goes here'));return}
+ let url;const show=how=>{f.textContent='';f.append(el('div','wait',how==='pay'||kind!=='PHOTO'?'Creating image':'Finding a photo'));
   getPic(kind,q,how).then(r=>{f.textContent='';if(url)URL.revokeObjectURL(url);const i=el('img');i.alt=q;i.src=url=URL.createObjectURL(r.blob);f.append(i);if(r.credit)f.append(el('figcaption','',r.credit));acts(r)},e=>{f.textContent='';if(e?.code!=='ask')f.append(el('div','note',PE[e?.code]||PE.nopic));acts(null,e?.code==='ask')})};
  const acts=(r,ask)=>{const a=el('div','acts');f.append(a);
-  if(ask)a.append(btn('फ़ोटो में बदलाव करें (पैसे लगेंगे)',()=>show('pay')));
-  else if(kind!=='MY'&&!IN)a.append(btn(r?'दूसरा चित्र':'फिर कोशिश',()=>show(r?'next':kind==='EDIT'?'pay':undefined)));
-  if(r){a.append(btn('फ़ोटो सेव करें',b=>make(b,async()=>['Photo '+uid()+'.jpg',await toJpg(r.blob)])),btn('सुधारें',()=>edit(r.blob,async b=>{await fsPut(`pic:${kind}:${q}`,{...r,blob:b});show()})))}
-  if(!IN)a.append(btn('अपनी फ़ोटो लगाएँ',()=>{const x=el('input');x.type='file';x.accept='image/*';x.onchange=async()=>{if(x.files[0]){await fsPut(`pic:${kind}:${q}`,{blob:x.files[0],n:0});show()}};x.click()}));
-  if(kind==='DRAW'&&paid())a.append(btn('Gemini से बढ़िया बनाएँ (पैसे लगेंगे)',()=>show('pay')));
-  if(kind==='EDIT'){const l=el('a','lk','Gemini ऐप में मुफ़्त बनाएँ');l.href='https://gemini.google.com/app';l.target='_blank';l.rel='noopener';l.onclick=()=>{navigator.clipboard?.writeText('Create an image: '+(kind==='EDIT'?q.split('|').slice(1).join('|'):q)).catch(()=>{});toast('लिखा हुआ कॉपी हो गया। Gemini में चिपकाइए, फिर बनी फ़ोटो "अपनी फ़ोटो लगाएँ" से यहाँ डालिए।',12000)};a.append(l)}};
+  if(ask)a.append(btn('Edit with AI (paid)',()=>show('pay')));
+  else if(kind!=='MY'&&!IN)a.append(btn(r?'Another image':'Try again',()=>show(r?'next':kind==='EDIT'?'pay':undefined)));
+  if(r){a.append(btn('Save image',b=>make(b,async()=>['Photo '+uid()+'.jpg',await toJpg(r.blob)])),btn('Edit',()=>edit(r.blob,async b=>{await fsPut(`pic:${kind}:${q}`,{...r,blob:b});show()})))}
+  if(!IN)a.append(btn('Use my photo',()=>{const x=el('input');x.type='file';x.accept='image/*';x.onchange=async()=>{if(x.files[0]){await fsPut(`pic:${kind}:${q}`,{blob:x.files[0],n:0});show()}};x.click()}));
+  if(kind==='DRAW'&&paid())a.append(btn('Make with Gemini (paid)',()=>show('pay')));
+  if(kind==='EDIT'){const l=el('a','lk','Do it free in the Gemini app');l.href='https://gemini.google.com/app';l.target='_blank';l.rel='noopener';l.onclick=()=>{navigator.clipboard?.writeText('Create an image: '+(kind==='EDIT'?q.split('|').slice(1).join('|'):q)).catch(()=>{});toast('Prompt copied. Paste it in Gemini, then add the result here with Use my photo.',12000)};a.append(l)}};
  show()})}
 const toJpg=async b=>(await fetch((await shrink(b,2400,.92)).d)).blob();
-async function grab(T){const M=new Map;let miss=0;await Promise.all(T.map(async t=>{const m=t.type==='paragraph'&&MK.exec(t.text.trim());if(!m)return;try{const r=await getPic(m[1],m[2].trim());M.set(t,{...await shrink(r.blob,1500,.86),credit:r.credit})}catch{miss++}}));if(miss)toast('कुछ चित्र नहीं मिले, उनकी जगह छोड़ दी है।',8000);return M}
+async function grab(T){const M=new Map;let miss=0;await Promise.all(T.map(async t=>{const m=t.type==='paragraph'&&MK.exec(t.text.trim());if(!m)return;try{const r=await getPic(m[1],m[2].trim());M.set(t,{...await shrink(r.blob,1500,.86),credit:r.credit})}catch{miss++}}));if(miss)toast('Some images were not found and were left out.',8000);return M}
 /* simple photo editor */
 function edit(blob,done){const d=$('ed'),c=$('ec'),R=k=>+$('e-'+k).value;let bmp,rot=0;
  const paint=(k=900)=>{const s=rot%2,W=s?bmp.height:bmp.width,H=s?bmp.width:bmp.height,x=W*R('l')/100,y=H*R('t')/100,w=Math.max(20,W-x-W*R('r')/100),h=Math.max(20,H-y-H*R('b')/100),z=Math.min(1,k/Math.max(w,h));c.width=w*z;c.height=h*z;const g=c.getContext('2d');g.save();g.scale(z,z);g.translate(-x,-y);g.translate(W/2,H/2);g.rotate(rot*Math.PI/2);g.drawImage(bmp,-bmp.width/2,-bmp.height/2);g.restore();
   const br=R('br')/100,co=R('co')/100,bw=$('e-bw').checked;if(br!==1||co!==1||bw){const i=g.getImageData(0,0,c.width,c.height),p=i.data,L=new Uint8ClampedArray(256);for(let v=0;v<256;v++)L[v]=(v*br-128)*co+128;for(let j=0;j<p.length;j+=4){if(bw)p[j]=p[j+1]=p[j+2]=p[j]*.3+p[j+1]*.59+p[j+2]*.11;p[j]=L[p[j]];p[j+1]=L[p[j+1]];p[j+2]=L[p[j+2]]}g.putImageData(i,0,0)}
   const t=$('e-tx').value.trim();if(t){let q=c.width/14;g.font=`700 ${q}px ${FF}`;const m=g.measureText(t).width;if(m>c.width*.94){q*=c.width*.94/m;g.font=`700 ${q}px ${FF}`}g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,c.height-q*1.7,c.width,q*1.7);g.fillStyle='#fff';g.textAlign='center';g.fillText(t,c.width/2,c.height-q*.55)}};
- createImageBitmap(blob).then(b=>{bmp=b;['l','r','t','b'].forEach(k=>$('e-'+k).value=0);$('e-br').value=$('e-co').value=100;$('e-bw').checked=false;$('e-tx').value='';paint();d.showModal()},()=>toast('यह फ़ोटो नहीं खुली।'));
+ createImageBitmap(blob).then(b=>{bmp=b;['l','r','t','b'].forEach(k=>$('e-'+k).value=0);$('e-br').value=$('e-co').value=100;$('e-bw').checked=false;$('e-tx').value='';paint();d.showModal()},()=>toast('This photo could not be opened.'));
  d.oninput=()=>paint();$('e-rot').onclick=()=>{rot=(rot+1)%4;paint()};$('e-doc').onclick=()=>{$('e-bw').checked=true;$('e-br').value=125;$('e-co').value=170;paint()};
  $('e-x').onclick=()=>d.close();$('e-ok').onclick=()=>{paint(2600);c.toBlob(b=>{d.close();done(b)},'image/jpeg',.92)}}
 
 /* menu */
-const HINT={chats:'आपकी पुरानी चैट।',notes:'ये बातें हर जवाब में ध्यान रखी जाती हैं (वेब खोज में नहीं भेजी जातीं)। पासवर्ड या खाता नंबर यहाँ मत लिखिए।',tasks:'आपके बाकी काम।',set:''};
-const EMPTY={chats:'अभी कोई चैट नहीं है।',notes:'अभी कुछ याद नहीं रखा है। ऊपर लिखिए, या चैट में "याद रखो" कहिए।',tasks:'कोई काम बाकी नहीं है।'};
+const HINT={chats:'',notes:'Used in every answer. No passwords here.',tasks:'',set:''};
+const EMPTY={chats:'No chats yet.',notes:'Nothing saved yet. Add it above, or say "याद रखो" in a chat.',tasks:'No tasks yet.'};
 function list(){document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
  $('hint').textContent=HINT[tab];$('add').hidden=tab==='chats'||tab==='set';$('set').hidden=tab!=='set';
  const L=$('list');L.textContent='';if(tab==='set')return;
  if(!D[tab].length)L.append(el('p','',EMPTY[tab]));
  [...D[tab]].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||b.at-a.at).forEach(x=>{const r=el('div','item');
   if(tab==='notes')r.append(el('div','',x.text));
-  else{const b=btn(tab==='chats'?x.title:x.text,()=>{if(tab==='tasks')put('tasks',{...x,done:!x.done});else{if(cur?.id!==x.id)cur=running?.id===x.id?running:{...x,msgs:[...x.msgs]};$('menu').close();draw()}});if(x.done)b.className='done';r.append(b);if(tab==='tasks')b.setAttribute('aria-label',x.text+(x.done?' (पूरा)':' (बाकी)'))}
-  const d=el('button','del','हटाएँ');d.onclick=()=>{if(d.dataset.y)drop(tab,x.id);else{d.dataset.y=1;d.textContent='पक्का हटाएँ?'}};r.append(d);L.append(r)})}
+  else{const b=btn(tab==='chats'?x.title:x.text,()=>{if(tab==='tasks')put('tasks',{...x,done:!x.done});else{if(cur?.id!==x.id)cur=running?.id===x.id?running:{...x,msgs:[...x.msgs]};$('menu').close();draw()}});if(x.done)b.className='done';r.append(b);if(tab==='tasks')b.setAttribute('aria-label',x.text+(x.done?' (done)':' (to do)'))}
+  const d=el('button','del','Delete');d.onclick=()=>{if(d.dataset.y)drop(tab,x.id);else{d.dataset.y=1;d.textContent='Delete for good?'}};r.append(d);L.append(r)})}
 let running=null;const _ask=ask;ask=async c=>{if(busy)return;running=c;try{await _ask(c)}finally{running=null}};
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;list()});
-$('b-menu').onclick=()=>{list();$('menu').showModal()};$('x').onclick=()=>$('menu').close();
+$('b-menu').onclick=()=>{tab='chats';list();$('menu').showModal()};$('x').onclick=()=>$('menu').close();
 $('menu').onclick=e=>{if(e.target===$('menu'))$('menu').close()};
 $('add').onsubmit=e=>{e.preventDefault();const t=$('addbox').value.trim();if(!t)return;put(tab,{id:uid(),text:t,at:Date.now(),...(tab==='tasks'?{done:false}:{})});$('addbox').value=''};
 
@@ -531,29 +539,35 @@ const grow=()=>{const b=$('box');b.style.height='auto';b.style.height=b.scrollHe
 $('box').oninput=grow;
 $('box').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();send()}};
 $('b-go').onclick=()=>busy?busy.abort():send();
-$('b-new').onclick=()=>{cur=null;draw();$('box').focus()};
+$('b-new').onclick=$('m-new').onclick=()=>{cur=null;$('menu').close();draw();$('box').focus()};
 $('b-web').onclick=e=>{web=!web;e.currentTarget.setAttribute('aria-pressed',web)};
 $('b-deep').onclick=e=>{deep=!deep;e.currentTarget.setAttribute('aria-pressed',deep)};
 $('b-pic').onclick=()=>$('file').click();
 const isImg=f=>f.type.startsWith('image/');
 function thumbs(){const p=$('pics');p.querySelectorAll('img').forEach(i=>URL.revokeObjectURL(i.src));p.textContent='';
- pics.forEach((f,i)=>{const b=btn('',()=>{pics.splice(i,1);thumbs()});if(isImg(f)){const w=el('div'),e=btn('',()=>edit(f,n=>{pics[i]=new File([n],'photo.jpg',{type:'image/jpeg'});thumbs()})),m=el('img');m.src=URL.createObjectURL(f);m.alt='';e.append(m,'सुधारें');b.append('हटाएँ');w.append(e,b);p.append(w);return}else b.append(f.name.slice(0,22)+' ✕');p.append(b)});
+ pics.forEach((f,i)=>{const b=btn('',()=>{pics.splice(i,1);thumbs()});if(isImg(f)){const w=el('div'),e=btn('',()=>edit(f,n=>{pics[i]=new File([n],'photo.jpg',{type:'image/jpeg'});thumbs()})),m=el('img');m.src=URL.createObjectURL(f);m.alt='';e.append(m,'Edit');b.append('Delete');w.append(e,b);p.append(w);return}else b.append(f.name.slice(0,22)+' ✕');p.append(b)});
  files.forEach((f,i)=>p.append(btn(f.name.slice(0,22)+' ✕',()=>{files.splice(i,1);thumbs()})));
  const a=$('pacts'),P=pics.filter(isImg);a.textContent='';if(P.length&&dl)picBtns(a,P)}
 $('file').onchange=async e=>{const got=[...e.target.files];e.target.value='';
  for(const f of got){const x=f.name.split('.').pop().toLowerCase();
   try{
    if(isImg(f)){(await createImageBitmap(f)).close?.();pics.push(f)}
-   else if(x==='pdf'){if(IN)toast('PDF पढ़ना सिर्फ़ आपकी अपनी साइट वाले ऐप में चलता है। यहाँ उसकी फ़ोटो भेजिए।',8000);else if(f.size>14e6)toast('PDF बड़ी है। 14 MB से छोटी भेजिए।');else pics.push(f)}
+   else if(x==='pdf'){if(IN)toast('PDF reading works only in the version on your own website. Send a photo of it here.',8000);else if(f.size>14e6)toast('This PDF is too big. Send one under 14 MB.');else pics.push(f)}
    else{let t;
     if(x==='docx'||x==='xlsx'||x==='pptx')t=await readable(f,f.name);
     else if(/^(txt|csv|md|html|json)$/.test(x))t=await f.text();
     else throw 0;
-    if(t.length>45000)toast('फ़ाइल लंबी है, सिर्फ़ शुरू का हिस्सा पढ़ा जाएगा।',8000);
+    if(t.length>45000)toast('This file is long. Only the first part will be read.',8000);
     files=files.filter(y=>y.name!==f.name);files.push({name:f.name,text:clip(t),blob:f})}
-  }catch{toast(`${f.name} नहीं खुली। फ़ोटो, PDF, Word (docx), PPT (pptx), Excel (xlsx) या text भेजिए।`,8000)}}
- const mx=caps?.images?.maxCount??10;if(pics.length>mx)toast(`AI एक बार में ${mx} तक देख सकता है। PDF या PPT इससे ज़्यादा फ़ोटो की भी बनेगी।`,8000);thumbs()};
-STARTS.forEach(([a,b,t])=>{const x=btn('',()=>{const B=$('box');B.value=t;grow();B.focus();const p=t.indexOf(': \n');if(/^साथ लगी/.test(t))$('file').click();B.setSelectionRange(p<0?t.length:p+2,p<0?t.length:p+2)});x.append(el('b','',a),el('span','',b));$('starts').append(x)});
+  }catch{toast(`${f.name} could not be opened. Send a photo, PDF, Word (docx), PPT (pptx), Excel (xlsx) or text file.`,8000)}}
+ const mx=caps?.images?.maxCount??10;if(pics.length>mx)toast(`AI can look at ${mx} at a time. Photos to PDF works with more.`,8000);thumbs()};
+function works(){const G=$('groups'),L=$('starts');G.textContent=L.textContent='';
+ Object.keys(WORK).forEach(k=>{const b=btn(k,()=>{group=k;works()});b.setAttribute('aria-pressed',k===group);G.append(b)});
+ WORK[group].forEach(([a,b,d,t])=>{const x=btn('',()=>{const B=$('box');B.value=t;grow();B.focus();const p=t.indexOf(': \n');if(a==='Edit a file')$('file').click();B.setSelectionRange(p<0?t.length:p+2,p<0?t.length:p+2)});
+  const S='http://www.w3.org/2000/svg',v=document.createElementNS(S,'svg'),q=document.createElementNS(S,'path');v.setAttribute('viewBox','0 0 24 24');v.setAttribute('aria-hidden','true');q.setAttribute('d',d);v.append(q);x.append(v,el('b','',a));L.append(x)})}
+works();
+{const h=new Date().getHours();$('hi').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Ankush Sir'}
+
 
 /* start */
 const needKey=()=>{if(IN)return;tab='set';list();$('menu').showModal()};
@@ -591,40 +605,40 @@ idb.catch(()=>{});
 const tx=async(k,mode,f)=>{const d=await idb;return new Promise((ok,no)=>{const t=d.transaction(k,mode),q=f(t.objectStore(k));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error||{})})};
 const col=k=>({doc:id=>({set:o=>tx(k,'readwrite',s=>s.put({...o,id},id)),delete:()=>tx(k,'readwrite',s=>s.delete(id))})});
 function keyed(){const on=!!ls.get('key');sample=on?api:null;$('setup').hidden=on;const g=$('prov').value==='g';
- const h=$('phelp');h.textContent='';const a=el('a','',g?'यहाँ से मुफ़्त key लीजिए':'यहाँ से key लीजिए');a.href=g?'https://aistudio.google.com/apikey':'https://platform.claude.com/settings/keys';a.target='_blank';a.rel='noopener';h.append(a,g?'। Google मुफ़्त सेवा में भेजी बातों का इस्तेमाल अपनी सेवा सुधारने में कर सकता है, इसलिए बच्चों का आधार, खाता नंबर या निजी कागज़ मत भेजिए। वेब खोज मुफ़्त key में नहीं चलती।':'। इसमें इस्तेमाल के हिसाब से पैसे कटते हैं।');state()}
+ const h=$('phelp');h.textContent='';const a=el('a','',g?'Get a free key here':'Get a key here');a.href=g?'https://aistudio.google.com/apikey':'https://platform.claude.com/settings/keys';a.target='_blank';a.rel='noopener';h.append(a,g?'. Google may use free-tier data, so keep Aadhaar and private papers out.':'. You are charged for what you use.');state()}
 function standalone(){
  document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">');
  navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
  caps={images:{maxCount:10}};$('b-pic').hidden=$('b-web').hidden=false;document.querySelector('[data-t=set]').hidden=false;
  dl={save:async({filename,data})=>{const f=new File([data],filename,{type:data.type||({pdf:'application/pdf',html:'text/html'}[filename.split('.').pop()]||'application/octet-stream')}),a=el('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
-  toast(filename+' डाउनलोड हो गई। ',15000);if(navigator.canShare?.({files:[f]}))$('toast').append(btn('शेयर करें',()=>navigator.share({files:[f]}).catch(()=>{})))}};
+  toast(filename+' downloaded. ',15000);if(navigator.canShare?.({files:[f]}))$('toast').append(btn('Share',()=>navigator.share({files:[f]}).catch(()=>{})))}};
  $('draw').value=ls.get('draw')||'f';$('foot').value=ls.get('foot')||'';$('prov').value=ls.get('prov')||'g';$('prov').onchange=keyed;keyed();
  $('b-setup').onclick=needKey;
- $('set').onsubmit=e=>{e.preventDefault();ls.set('draw',$('draw').value);ls.set('foot',$('foot').value.trim()||null);const k=$('akey').value.trim();if(!k&&!(ls.get('key')&&ls.get('prov')===$('prov').value)){$('akey').focus();return}if(k)ls.set('key',k);ls.set('prov',$('prov').value);$('akey').value='';keyed();$('menu').close();toast('सेव हो गया।');draw()};
- $('kdel').onclick=()=>{ls.set('key',null);keyed();toast('key हटा दी।');$('menu').close()};
+ $('set').onsubmit=e=>{e.preventDefault();ls.set('draw',$('draw').value);ls.set('foot',$('foot').value.trim()||null);const k=$('akey').value.trim();if(!k&&!(ls.get('key')&&ls.get('prov')===$('prov').value)){$('akey').focus();return}if(k)ls.set('key',k);ls.set('prov',$('prov').value);$('akey').value='';keyed();$('menu').close();toast('Saved.');draw()};
+ $('kdel').onclick=()=>{ls.set('key',null);keyed();toast('Key removed.');$('menu').close()};
  $('bk').onclick=e=>make(e.currentTarget,async()=>['Ankush AI backup.json',JSON.stringify(D)]);
  $('rs').onclick=()=>$('rsf').click();
- $('rsf').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());for(const k of['chats','notes','tasks'])for(const x of d[k])if(x&&typeof x.id==='string'&&!D[k].some(y=>y.id===x.id)&&(k==='chats'?Array.isArray(x.msgs):typeof x.text==='string'))put(k,x);toast('बैकअप वापस आ गया।')}catch{toast('यह बैकअप फ़ाइल नहीं है।')}e.target.value='';$('menu').close()};
- for(const k of['chats','notes','tasks'])tx(k,'readonly',s=>s.getAll()).then(a=>{cols[k]=col(k);D[k]=[...D[k],...a.filter(x=>!D[k].some(y=>y.id===x.id))].sort((a,b)=>b.at-a.at)}).catch(()=>toast('चैट सेव नहीं होगी। Incognito में तो नहीं खुला?',9000));
+ $('rsf').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());for(const k of['chats','notes','tasks'])for(const x of d[k])if(x&&typeof x.id==='string'&&!D[k].some(y=>y.id===x.id)&&(k==='chats'?Array.isArray(x.msgs):typeof x.text==='string'))put(k,x);toast('Backup restored.')}catch{toast('This is not a backup file.')}e.target.value='';$('menu').close()};
+ for(const k of['chats','notes','tasks'])tx(k,'readonly',s=>s.getAll()).then(a=>{cols[k]=col(k);D[k]=[...D[k],...a.filter(x=>!D[k].some(y=>y.id===x.id))].sort((a,b)=>b.at-a.at)}).catch(()=>toast('Chats will not be saved. Is this an Incognito tab?',9000));
  const SR=self.SpeechRecognition||self.webkitSpeechRecognition;
- if(SR){let r;const m=$('b-mic');m.hidden=false;m.onclick=()=>{if(r){r.stop();return}r=new SR;r.lang='hi-IN';r.interimResults=true;const was=$('box').value;r.onresult=e=>{$('box').value=(was?was+' ':'')+[...e.results].map(x=>x[0].transcript).join('');grow()};r.onerror=e=>{if(e.error==='not-allowed')toast('माइक की अनुमति दीजिए।')};r.onend=()=>{r=null;m.textContent='बोलें';m.setAttribute('aria-pressed',false)};r.start();m.textContent='सुन रहा हूँ';m.setAttribute('aria-pressed',true)}}
+ if(SR){let r;const m=$('b-mic');m.hidden=false;m.onclick=()=>{if(r){r.stop();return}r=new SR;r.lang='hi-IN';r.interimResults=true;const was=$('box').value;r.onresult=e=>{$('box').value=(was?was+' ':'')+[...e.results].map(x=>x[0].transcript).join('');grow()};r.onerror=e=>{if(e.error==='not-allowed')toast('Allow the microphone to use this.')};r.onend=()=>{r=null;m.textContent='Speak';m.setAttribute('aria-pressed',false)};r.start();m.textContent='Listening';m.setAttribute('aria-pressed',true)}}
  draw()}
 $('vx').onclick=()=>{$('view').close();$('vf').srcdoc=''};
 
 const use=n=>self.claude?.use?claude.use(n).catch(()=>null):Promise.resolve(null);
 if(!IN)standalone();else{
-state();toast('तैयार हो रहा है…',0);
+state();toast('Getting ready…',0);
 use('sample').then(async s=>{sample=s;caps=s&&await s.limits().catch(()=>null);
  $('b-pic').hidden=!caps?.images;
- $('b-web').hidden=!caps?.webSearch;state();toast(s?'':'यहाँ AI नहीं चल पा रहा। अपने खाते से साइन इन करके पेज खोलिए।',s?1:0);if(!busy)draw()});
+ $('b-web').hidden=!caps?.webSearch;state();toast(s?'':'AI cannot run here. Sign in to your account and reopen the page.',s?1:0);if(!busy)draw()});
 use('downloads').then(d=>{dl=d;if(d&&!busy)draw()});
 Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&await user.id().catch(()=>null);
- if(!id){toast('चैट यहाँ सेव नहीं होगी, सिर्फ़ पेज खुला रहने तक रहेगी।',9000);return}
+ if(!id){toast('Chats will not be saved here. They last only while this page is open.',9000);return}
  for(const k of['chats','notes','tasks']){const c=db.collection(`data/users/${id}/lists/${k}`);cols[k]=c;
   c.orderBy('at','desc').limit(k==='chats'?80:300).onSnapshot(s=>{
    const got=s.docs.map(d=>({...d.data(),id:d.id})),ids=new Set(got.map(x=>x.id));
    const mine=running&&k==='chats'&&!ids.has(running.id)?D.chats.filter(x=>x.id===running.id):[];
-   D[k]=[...mine,...got];if($('menu').open&&!$('list').querySelector('[data-y]'))list()},()=>{cols[k]=null;toast('पुरानी चीज़ें नहीं खुल पाईं। पेज दोबारा खोलिए।',9000)})}});
+   D[k]=[...mine,...got];if($('menu').open&&!$('list').querySelector('[data-y]'))list()},()=>{cols[k]=null;toast('Earlier chats could not be opened. Reload the page.',9000)})}});
 }
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({t:$('box').value,c:cur?{id:cur.id,title:cur.title,msgs:cur.msgs,at:cur.at||0}:null}));
 const boot=d=>{if(d?.t){$('box').value=d.t;grow()}if(d?.c){cur=d.c;draw()}};
