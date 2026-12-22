@@ -130,7 +130,7 @@ const rules=(web,c)=>`तुम "Ankush AI" हो, अंकुश सर क�
 - जवाब के नीचे बटन से फ़ाइल बनती है: "Color PDF", "Plain PDF", "Word", "PPT" (जवाब में शीर्षक हों तब), "Excel" (जवाब में टेबल हो तब), "HTML file" (html कोड हो तब)। फ़ाइल माँगी जाए तो पूरी सामग्री लिखो और एक छोटी लाइन में बताओ कि नीचे कौन सा बटन दबाना है; रंग "Color" वाले बटन से बदलता है। क्या हो सकता है और क्या नहीं, इसकी सूची बिना पूछे मत दो। कभी मत कहो कि PDF नहीं बन सकती या Word से बदलिए।
 - PDF/Word के लिए: सिर्फ़ दस्तावेज़ की सामग्री लिखो, ऊपर बातचीत मत लिखो। फ़ोटो को टाइप करके PDF माँगें तो फ़ोटो का लिखा वैसा ही उतारो; जो न पढ़ा जाए वहाँ [अस्पष्ट]। फ़ोटो जैसी है वैसी PDF चाहिए तो बताओ कि सवाल के नीचे "Photos to PDF" बटन है।
 - PPT के लिए: पहली लाइन "# शीर्षक", फिर हर स्लाइड "## स्लाइड का नाम" और 4-6 छोटे बिंदु। Excel के लिए: एक markdown टेबल, पहली पंक्ति कॉलम के नाम; जोड़ के लिए =SUM(C2:C11) जैसा फ़ॉर्मूला (डेटा पंक्ति 2 से शुरू)। वेब पेज के लिए: एक पूरी html फ़ाइल एक ही html कोड ब्लॉक में।
-${IN?'':`- चित्र: अलग लाइन में अकेला निशान लिखो, चित्र अपने आप लग जाएगा। असली चीज़, जगह, जानवर, यंत्र या ऐतिहासिक व्यक्ति के लिए [[PHOTO: 2-4 English search words]]। कहानी, कार्टून, पोस्टर, काल्पनिक दृश्य के लिए [[DRAW: detailed English description, style, colours, no text in image]]। साथ भेजी फ़ोटो लगाने के लिए [[MY: 1]], [[MY: 2]]। भेजी फ़ोटो में AI से बदलाव के लिए [[EDIT: 1 | English instruction]]।
+${IN?'':`- चित्र: अलग लाइन में अकेला निशान लिखो, चित्र अपने आप लग जाएगा। असली चीज़, जगह, जानवर, यंत्र या ऐतिहासिक व्यक्ति के लिए [[PHOTO: 2-4 English search words]]। कहानी, कार्टून, पोस्टर, काल्पनिक दृश्य के लिए [[DRAW: detailed English description, style, colours, no text in image]]। साथ भेजी फ़ोटो लगाने के लिए [[MY: 1]], [[MY: 2]]। भेजी फ़ोटो में बदलाव तुम खुद करो: [[FIX: 1 | बदलाव; बदलाव]]। FIX के बदलाव सिर्फ़ ये: recolor blue pink (एक रंग से दूसरा; रंग English में: red orange yellow green teal blue navy purple pink maroon brown gold white black gray), bright 120, contrast 115, saturation 130, warm 20, cool 20, bw, sharpen, blur 8, rotate 90, flip, crop 5 5 10 0 (बाएँ ऊपर दाएँ नीचे से प्रतिशत), text नीचे का लिखा, text top ऊपर का लिखा, bg white (सादे background का रंग)। "साफ़ करो" = bright, contrast, sharpen। फ़ोटो देखकर सही रंग पहचानो। अगले संदेश में और बदलाव कहें तो पहले वाले बदलाव भी साथ लिखो, क्योंकि फ़ोटो 1 हमेशा मूल फ़ोटो है। सिर्फ़ जब FIX से हो ही न सके (कोई चीज़ जोड़ना, हटाना, नया दृश्य) तब [[EDIT: 1 | English instruction]]। फ़ोटो पर सवाल पूछा हो तो बदलाव मत करो।
 - चित्र, फ़ोटो, पोस्टर या कार्टून बनाने को कहें तो खुद बनाओ: एक छोटी लाइन और फिर अलग लाइन में [[DRAW: ...]] (बारीक English विवरण)। कभी मत कहो कि तुम चित्र नहीं बना सकते या Gemini, Canva जैसे किसी दूसरे ऐप में बनाइए।
 - रंगीन PDF या PPT माँगें तो हर मुख्य शीर्षक के नीचे एक सही चित्र का निशान दो (PPT में हर स्लाइड पर ज़्यादा से ज़्यादा एक)। आवेदन, सरकारी पत्र, प्रश्न पत्र में चित्र मत डालो जब तक कहा न जाए। निशान के अंदर हिंदी मत लिखो और निशान टेबल में मत डालो। चित्र में नक्शा, लेबल वाला वैज्ञानिक चित्र या लिखावट DRAW से मत बनवाओ, वह गलत बनती है; PHOTO लो।
 - DRAW या EDIT से असली व्यक्ति का नकली दृश्य, किसी के चेहरे या शरीर में बदलाव, मशहूर कार्टून पात्र, लोगो, सरकारी मुहर, हस्ताक्षर या प्रमाणपत्र की नकल मत बनाओ।
@@ -178,9 +178,10 @@ function bubble(m,last){const f=document.createDocumentFragment();
  if(m.src?.length){const s=el('div','src','Sources');m.src.forEach(x=>{if(/^https?:\/\//.test(x.url)){const l=el('a','',x.title||x.url);l.href=x.url;l.target='_blank';l.rel='noopener';s.append(l)}});f.append(s)}
  if(m.cut)f.append(el('div','note',m.cut));
  const r=el('div','acts');
- r.append(btn('Copy',b=>navigator.clipboard.writeText(m.t.replace(MKG,'').trim()).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>toast('Could not copy. Press and hold the text to select it.'))));
- if(dl)fileBtns(r,m.t,m.outs);
- if(!IN&&self.speechSynthesis)r.append(btn('Listen',b=>speak(m.t.replace(MKG,''),b)));
+ const pure=new RegExp(MKG.source).test(m.t)&&m.t.replace(MKG,'').trim().length<160&&!m.outs?.length;
+ if(!pure)r.append(btn('Copy',b=>navigator.clipboard.writeText(m.t.replace(MKG,'').trim()).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>toast('Could not copy. Press and hold the text to select it.'))));
+ if(dl&&!pure)fileBtns(r,m.t,m.outs);
+ if(!IN&&!pure&&self.speechSynthesis)r.append(btn('Listen',b=>speak(m.t.replace(MKG,''),b)));
  if(last&&!busy){if(m.cut)r.append(btn('Continue',()=>send('जहाँ रुके थे, ठीक वहीं से आगे लिखो।')));
   r.append(btn('Regenerate',()=>{cur.msgs.pop();ask(cur)}),btn('Edit prompt',()=>{cur.msgs.pop();const u=cur.msgs.pop();$('box').value=u?.t||'';grow();save(cur);draw();$('box').focus()}))}
  f.append(r);return f}
@@ -231,7 +232,7 @@ const drawLine=t=>'[[DRAW: '+t.replace(/[\[\]\n]+/g,' ').trim().slice(0,600)+']]
 const blobs=new WeakMap();
 const latest=c=>{const L=new Map;c.msgs.forEach(m=>[...(m.f||[]),...(m.outs||[])].forEach(f=>L.set(f.name,f)));return L};
 /* "photo 2" in the answer becomes a saved copy of that photo */
-async function keepMine(t,P){for(const m of [...t.matchAll(/\[\[(MY|EDIT):\s*(\d+)\s*(\|[^\]]*)?\]\]/g)]){const f=P[m[2]-1];if(!f){t=t.replace(m[0],'');continue}const id=uid();await fsPut('pic:MY:'+id,{blob:f});t=t.replace(m[0],`[[${m[1]}: ${id}${m[3]?' '+m[3]:''}]]`)}return t}
+async function keepMine(t,P){for(const m of [...t.matchAll(/\[\[(MY|EDIT|FIX):\s*(\d+)\s*(\|[^\]]*)?\]\]/g)]){const f=P[m[2]-1];if(!f){t=t.replace(m[0],'');continue}const id=uid();await fsPut('pic:MY:'+id,{blob:f});t=t.replace(m[0],`[[${m[1]}: ${id}${m[3]?' '+m[3]:''}]]`)}return t}
 async function applyEdits(c,t,P,did){const outs=[];
  for(const m of t.matchAll(/```edit\s*([\s\S]*?)(?:```|$)/g)){let J;try{J=JSON.parse(m[1])}catch{did.push('The changes were cut off. Press Regenerate, or ask for fewer changes at once.');continue}
   for(const j of [J].flat()){const L=latest(c),f=L.get(j.file)||(L.size===1?[...L.values()][0]:null);const old=f&&f.id&&await fsGet('file:'+f.id);
@@ -459,8 +460,8 @@ const mem=new Map;
 const fsPut=async(id,v)=>{mem.set(id,v);if(!IN)await tx('files','readwrite',s=>s.put(v,id)).catch(()=>toast('Phone storage is low. The file was not saved.'))};
 const fsGet=async id=>mem.get(id)??(IN?null:await tx('files','readonly',s=>s.get(id)).catch(()=>null));
 const fsDel=ids=>ids.forEach(id=>{mem.delete(id);if(!IN)tx('files','readwrite',s=>s.delete(id)).catch(()=>{})});
-const MK=/^\[\[(PHOTO|DRAW|MY|EDIT):\s*([^\]]*)\]\]$/,MKG=/\[\[(PHOTO|DRAW|MY|EDIT):[^\]]*(\]\]|$)/g;
-const alone=t=>t.split('\n').map(l=>/^\s*\|/.test(l)?l.replace(MKG,''):l.replace(/\s*(\[\[(?:PHOTO|DRAW|MY|EDIT):[^\]]*\]\])\s*/g,'\n\n$1\n\n')).join('\n');
+const MK=/^\[\[(PHOTO|DRAW|MY|EDIT|FIX):\s*([^\]]*)\]\]$/,MKG=/\[\[(PHOTO|DRAW|MY|EDIT|FIX):[^\]]*(\]\]|$)/g;
+const alone=t=>t.split('\n').map(l=>/^\s*\|/.test(l)?l.replace(MKG,''):l.replace(/\s*(\[\[(?:PHOTO|DRAW|MY|EDIT|FIX):[^\]]*\]\])\s*/g,'\n\n$1\n\n')).join('\n');
 const paid=()=>ls.get('draw')==='g';
 const jget=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(25000)});if(!r.ok)throw 0;return r.json()};
 const bget=async(u,ms=90000)=>{const r=await fetch(u,{signal:AbortSignal.timeout(ms)});if(!r.ok)throw 0;const b=await r.blob();if(!b.type.startsWith('image/'))throw 0;return b};
@@ -481,6 +482,40 @@ async function drawGemini(q,src){const key=ls.get('gkey')||(ls.get('prov')!=='a'
  if(!r.ok)throw{code:r.status===429||r.status===403?'nobill':'nopic'};const j=await r.json();
  const im=j.output_image?.data?j.output_image:(j.steps||j.outputs||[]).flatMap(s=>s.content||[s]).filter(c=>c?.type==='image'&&c.data).pop();if(!im)throw{code:'nopic'};
  return{blob:await(await fetch(`data:${/^image\/\w+$/.test(im.mime_type)?im.mime_type:'image/jpeg'};base64,${im.data}`)).blob(),credit:'AI-generated image'}}
+/* free photo changes, done by this device: colours, light, crop, words, plain background */
+const HUE={red:[0,1,0],orange:[27,1,.05],yellow:[52,1,.15],green:[130,.9,0],teal:[180,.9,0],cyan:[185,.8,.1],blue:[216,1,0],navy:[222,1,-.45],purple:[275,.85,0],violet:[275,.85,0],pink:[336,.62,.3],magenta:[315,.95,.05],maroon:[350,1,-.4],brown:[24,.75,-.4],gold:[44,.9,.05],white:[0,.03,.75],black:[0,.15,-.8],gray:[0,.03,0],grey:[0,.03,0],silver:[0,.03,.3]};
+const CN=Object.keys(HUE).join('|');
+async function fixPhoto(blob,spec){const s0=await shrink(blob,2200,.95),im=el('img');im.src=s0.d;await im.decode();
+ let c=el('canvas'),g=c.getContext('2d',{willReadFrequently:true});c.width=s0.w;c.height=s0.h;g.drawImage(im,0,0);let did=0;
+ const ops=spec.split(/[;\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=/^(\S+)\s*([\s\S]*)$/.exec(x);return[m[1].toLowerCase(),m[2].trim()]});
+ const R=ops.filter(o=>o[0]==='recolor').map(o=>o[1].toLowerCase().match(new RegExp(`^(${CN})\\s+(?:to\\s+)?(${CN})$`))).filter(Boolean).map(m=>[m[1],m[2]]);
+ const px=f=>{const i=g.getImageData(0,0,c.width,c.height);f(i.data,i);g.putImageData(i,0,0);did++};
+ const soft=(x,a,b)=>x<=a?0:x>=b?1:(x-a)/(b-a);
+ if(R.length)px(p=>{for(let j=0;j<p.length;j+=4){const r=p[j]/255,G=p[j+1]/255,b=p[j+2]/255,v=Math.max(r,G,b),d=v-Math.min(r,G,b),s=v?d/v:0;let h=0;if(d)h=(v===r?((G-b)/d+6)%6:v===G?(b-r)/d+2:(r-G)/d+4)*60;
+   let best=0,to,from,off=0;for(const[a,z]of R){let w;if(a==='white'||a==='silver')w=(1-soft(s,.12,.24))*soft(v,.68,.8);else if(a==='black')w=1-soft(v,.2,.32);else if(a==='gray'||a==='grey')w=(1-soft(s,.12,.22))*soft(v,.2,.3)*(1-soft(v,.72,.84));
+     else{const o=((h-HUE[a][0]+540)%360)-180,W=a==='blue'?46:a==='green'?52:a==='red'||a==='orange'||a==='yellow'?20:32;w=(1-soft(Math.abs(o),W*.72,W))*soft(s,.14,.3)*soft(v,.06,.16);if(w>best)off=o*.35}
+     if(w>best){best=w;to=z;from=a}}
+   if(!best)continue;const[th,ts,tv]=HUE[to],grey=/white|silver|black|gr[ae]y/.test(from);let H=(th+(grey?0:off)+360)%360,S=grey?ts*.72:Math.min(1,s*ts),V=grey&&from==='black'?.32+v*.9:v;V=tv>=0?V+(1-V)*tv*(to==='white'?.9:1):V*(1+tv);V=Math.min(1,V);
+   const q=n=>{const k=(n+H/60)%6;return V-V*S*Math.max(0,Math.min(k,4-k,1))};p[j]=(r+(q(5)-r)*best)*255;p[j+1]=(G+(q(3)-G)*best)*255;p[j+2]=(b+(q(1)-b)*best)*255}});
+ for(const[k,a]of ops){const n=parseFloat(a);
+  if(['bright','contrast','saturation'].includes(k)&&n>0){const f={bright:'b',contrast:'c',saturation:'s'}[k],z=Math.min(3,n/100);px(p=>{for(let j=0;j<p.length;j+=4){const m=f==='s'?p[j]*.3+p[j+1]*.59+p[j+2]*.11:f==='c'?128:0;for(let t=0;t<3;t++)p[j+t]=m+(p[j+t]-m)*z}})}
+  else if(k==='bw')px(p=>{for(let j=0;j<p.length;j+=4)p[j]=p[j+1]=p[j+2]=p[j]*.3+p[j+1]*.59+p[j+2]*.11});
+  else if(k==='warm'||k==='cool'){const z=(k==='warm'?1:-1)*Math.min(60,n||20);px(p=>{for(let j=0;j<p.length;j+=4){p[j]+=z;p[j+2]-=z}})}
+  else if(k==='sharpen'||k==='blur'){const o=el('canvas');o.width=c.width;o.height=c.height;const q=o.getContext('2d');const r=k==='blur'?Math.max(2,n||8):2;q.drawImage(c,0,0,o.width/r,o.height/r);q.drawImage(o,0,0,o.width/r,o.height/r,0,0,o.width,o.height);if(k==='blur')g.drawImage(o,0,0),did++;else{const B=q.getImageData(0,0,c.width,c.height).data;px(p=>{for(let j=0;j<p.length;j+=4)for(let t=0;t<3;t++)p[j+t]+=(p[j+t]-B[j+t])*.9})}}
+  else if(k==='rotate'||k==='flip'||k==='crop'){const o=el('canvas'),q=o.getContext('2d',{willReadFrequently:true});let W=c.width,H=c.height;
+   if(k==='crop'){const[l=0,t=0,r=0,b=0]=a.split(/[\s,]+/).map(x=>Math.min(45,Math.max(0,+x||0))/100);o.width=W*(1-l-r);o.height=H*(1-t-b);q.drawImage(c,-W*l,-H*t)}
+   else if(k==='flip'){o.width=W;o.height=H;q.translate(W,0);q.scale(-1,1);q.drawImage(c,0,0)}
+   else{const z=((Math.round((n||90)/90)%4)+4)%4;o.width=z%2?H:W;o.height=z%2?W:H;q.translate(o.width/2,o.height/2);q.rotate(z*Math.PI/2);q.drawImage(c,-W/2,-H/2)}
+   c=o;g=q;did++}
+  else if(k==='text'&&a){const top=/^top\s+/i.test(a),t=a.replace(/^(top|bottom)\s+/i,'');await document.fonts.load('700 60px Mukta','कA').catch(()=>{});let q=c.width/13;g.font=`700 ${q}px ${FF}`;const m=g.measureText(t).width;if(m>c.width*.94){q*=c.width*.94/m;g.font=`700 ${q}px ${FF}`}const y=top?0:c.height-q*1.7;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,y,c.width,q*1.7);g.fillStyle='#fff';g.textAlign='center';g.fillText(t,c.width/2,y+q*1.15);did++}
+  else if(k==='bg'){const RGB={white:[255,255,255],black:[0,0,0],red:[200,30,30],blue:[30,90,200],green:[40,150,80],yellow:[250,215,60],pink:[250,160,200],orange:[245,140,40],purple:[130,60,180],gray:[200,200,200],grey:[200,200,200],teal:[20,130,140]}[a.toLowerCase()];if(!RGB)continue;const W=c.width,H=c.height;
+   px(p=>{const seen=new Uint8Array(W*H),Q=new Int32Array(W*H);let e=0,b=0;const ok=(i,k)=>{const a=i*4,z=k*4;return Math.abs(p[a]-p[z])+Math.abs(p[a+1]-p[z+1])+Math.abs(p[a+2]-p[z+2])<26};const C=[0,W-1].map(x=>x*4),far=i=>Math.min(...C.map(z=>Math.abs(p[i*4]-K[z])+Math.abs(p[i*4+1]-K[z+1])+Math.abs(p[i*4+2]-K[z+2])))>120,K=p.slice(0,W*4);
+    const add=(i)=>{if(!seen[i]&&!far(i)){seen[i]=1;Q[e++]=i}};for(let x=0;x<W;x++)add(x);for(let y=0;y<H;y++){add(y*W);add(y*W+W-1)}
+    while(b<e){const i=Q[b++],x=i%W;for(const k of[x?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(k>=0&&k<W*H&&!seen[k]&&!far(k)&&ok(i,k)){seen[k]=1;Q[e++]=k}}
+    for(let b=0;b<e;b++){const j=Q[b]*4;p[j]=RGB[0];p[j+1]=RGB[1];p[j+2]=RGB[2]}})}}
+ if(!did)throw{code:'nofix'};return new Promise(ok=>c.toBlob(b=>ok({blob:b,credit:''}),'image/jpeg',.93))}
+/* "change blue to pink" in an older answer is a colour change too */
+const asFix=t=>{const m=new RegExp(`\\b(${CN})\\b[\\s\\S]*?\\b(?:to|into|with|as|by)\\b[\\s\\S]*?\\b(${CN})\\b`,'i').exec(t);return m&&m[1].toLowerCase()!==m[2].toLowerCase()?`recolor ${m[1]} ${m[2]}`:''};
 const going=new Map;
 /* how: undefined = saved or free, 'next' = another one, 'pay' = the person pressed the button */
 function getPic(kind,q,how){const id=`pic:${kind}:${q}`,g=id+(how||'');if(going.has(g))return going.get(g);
@@ -488,23 +523,24 @@ function getPic(kind,q,how){const id=`pic:${kind}:${q}`,g=id+(how||'');if(going.
   if(IN)throw{code:'nopic'};
   if(kind==='MY')throw{code:'gone'};
   if(kind==='PHOTO')r=await findPhoto(q,n);
+  else if(kind==='FIX'||(kind==='EDIT'&&!how&&asFix(q.split('|').slice(1).join('|')))){const[s,...d]=q.split('|'),f=await fsGet('pic:MY:'+s.trim());if(!f)throw{code:'gone'};const t=d.join('|').trim();r=await fixPhoto(f.blob,kind==='FIX'?t:asFix(t))}
   else if(kind==='EDIT'){if(how!=='pay'&&how!=='next')throw{code:'ask'};const[s,...d]=q.split('|'),f=await fsGet('pic:MY:'+s.trim());if(!f)throw{code:'gone'};r=await drawGemini(d.join('|').trim(),f.blob)}
   else if(how==='pay')r=await drawGemini(q);
   else r=await drawFree(q,n);
   r.n=n;await fsPut(id,r);return r})();
  going.set(g,p);p.catch(()=>{}).finally(()=>going.delete(g));return p}
-const PE={nopic:'The image could not be made just now. Press Try again in a while.',gone:'This photo is no longer available.',nobill:'Gemini images are not active on this key. Turn on billing at Google, or keep the free image.',bad_key:'No Gemini key is connected.'};
+const PE={nofix:'This change did not work. Try the Edit button.',nopic:'The image could not be made just now. Press Try again in a while.',gone:'This photo is no longer available.',nobill:'Gemini images are not active on this key. Turn on billing at Google, or keep the free image.',bad_key:'No Gemini key is connected.'};
 function figs(n,live){n.querySelectorAll('p').forEach(p=>{const m=MK.exec(p.textContent.trim());if(!m)return;const[,kind,q0]=m,q=q0.trim(),f=el('figure');p.replaceWith(f);
  if(live){f.append(el('div','note','Image goes here'));return}
- let url;const show=how=>{f.textContent='';f.append(el('div','wait',how==='pay'||kind!=='PHOTO'?'Creating image':'Finding a photo'));
+ let url;const show=how=>{f.textContent='';f.append(el('div','wait',kind==='FIX'||kind==='MY'?'Editing photo':how==='pay'||kind!=='PHOTO'?'Creating image':'Finding a photo'));
   getPic(kind,q,how).then(r=>{f.textContent='';if(url)URL.revokeObjectURL(url);const i=el('img');i.alt=q;i.src=url=URL.createObjectURL(r.blob);f.append(i);if(r.credit)f.append(el('figcaption','',r.credit));acts(r)},e=>{f.textContent='';if(e?.code!=='ask')f.append(el('div','note',PE[e?.code]||PE.nopic));acts(null,e?.code==='ask')})};
  const acts=(r,ask)=>{const a=el('div','acts');f.append(a);
   if(ask)a.append(btn('Edit with AI (paid)',()=>show('pay')));
-  else if(kind!=='MY'&&!IN)a.append(btn(r?'Another image':'Try again',()=>show(r?'next':kind==='EDIT'?'pay':undefined)));
-  if(r){a.append(btn('Save image',b=>make(b,async()=>['Photo '+uid()+'.jpg',await toJpg(r.blob)])),btn('Edit',()=>edit(r.blob,async b=>{await fsPut(`pic:${kind}:${q}`,{...r,blob:b});show()})))}
-  if(!IN)a.append(btn('Use my photo',()=>{const x=el('input');x.type='file';x.accept='image/*';x.onchange=async()=>{if(x.files[0]){await fsPut(`pic:${kind}:${q}`,{blob:x.files[0],n:0});show()}};x.click()}));
+  else if(!['MY','FIX','EDIT'].includes(kind)&&!IN)a.append(btn(r?'Another image':'Try again',()=>show(r?'next':kind==='EDIT'?'pay':undefined)));
+  if(r){a.append(btn('PDF',b=>make(b,async()=>['Photo '+uid()+'.pdf',await picPdf([r.blob])])));a.prepend(btn('Save image',b=>make(b,async()=>['Photo '+uid()+'.jpg',await toJpg(r.blob)])),btn('Edit',()=>edit(r.blob,async b=>{await fsPut(`pic:${kind}:${q}`,{...r,blob:b});show()})))}
+  if(!IN&&(kind==='PHOTO'||kind==='DRAW'))a.append(btn('Use my photo',()=>{const x=el('input');x.type='file';x.accept='image/*';x.onchange=async()=>{if(x.files[0]){await fsPut(`pic:${kind}:${q}`,{blob:x.files[0],n:0});show()}};x.click()}));
   if(kind==='DRAW'&&paid())a.append(btn('Make with Gemini (paid)',()=>show('pay')));
-  if(kind==='EDIT'){const l=el('a','lk','Do it free in the Gemini app');l.href='https://gemini.google.com/app';l.target='_blank';l.rel='noopener';l.onclick=()=>{navigator.clipboard?.writeText('Create an image: '+(kind==='EDIT'?q.split('|').slice(1).join('|'):q)).catch(()=>{});toast('Prompt copied. Paste it in Gemini, then add the result here with Use my photo.',12000)};a.append(l)}};
+  if(kind==='EDIT'&&!r){const l=el('a','lk','Do it free in the Gemini app');l.href='https://gemini.google.com/app';l.target='_blank';l.rel='noopener';l.onclick=()=>{navigator.clipboard?.writeText('Create an image: '+(kind==='EDIT'?q.split('|').slice(1).join('|'):q)).catch(()=>{});toast('Prompt copied. Paste it in Gemini, then add the result here with Use my photo.',12000)};a.append(l)}};
  show()})}
 const toJpg=async b=>(await fetch((await shrink(b,2400,.92)).d)).blob();
 async function grab(T){const M=new Map;let miss=0;await Promise.all(T.map(async t=>{const m=t.type==='paragraph'&&MK.exec(t.text.trim());if(!m)return;try{const r=await getPic(m[1],m[2].trim());M.set(t,{...await shrink(r.blob,1500,.86),credit:r.credit})}catch{miss++}}));if(miss)toast('Some images were not found and were left out.',8000);return M}
