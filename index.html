@@ -1054,12 +1054,7 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
  function reply(raw,shown){const me=++turn,mood=/\{\{([^{}\n]*)\}\}/.exec(raw)?.[1].replace(/[^a-z ,-]/gi,'').slice(0,80),spoken=raw.replace(/\{\{[^{}\n]*\}\}/g,'').trim(),t=spoken.replace(VTAG,'').replace(/ {2,}/g,' ').trim();st('talk');say(t,shown);const S=speechSynthesis;S.cancel();hush();
   const after=()=>{if(me!==turn||state0!=='talk')return;gstop=null;on?listen():st('idle')};
   const clean=spoken.replace(/[*#_`|]+/g,' ').replace(/^\s*>+/gm,'');
-  const old=oldOut()?Promise.resolve(false):gSpeak(clean,who.g,mood?who.y+'. Right now: '+mood:who.y,()=>{if(me===turn)act(pickClip(mood,spoken))});
-  old.then(async ok=>{if(me!==turn||state0!=='talk')return;if(ok){after();return}
-   if(!ls.get('gkey')){phone();return}
-   if(!oldOut())ls.set('ttsoff',String(Date.now()+6e5));
-   if(await liveTurn(null,t))return;
-   st('talk');say(t,(gnote?gnote+' | ':'')+'Phone voice (v8). '+(gwhy.join(' | ')||'tap Talk again'));phone()});
+  gSpeak(clean,who.g,mood?who.y+'. Right now: '+mood:who.y,()=>{if(me===turn)act(pickClip(mood,spoken))}).then(ok=>{if(me!==turn||state0!=='talk')return;if(ok){if(gnote)say(t,gnote);after()}else{if(ls.get('gkey'))say(t,(gnote?gnote+' | ':'')+'Phone voice (v7). '+(gwhy.join(' | ')||(actx?'no key':'tap Talk again')));phone()}});
   function phone(){let said=false;
   const P=t.replace(/[*#_`>|]+/g,' ').match(/[\s\S]{1,180}(?=[।.!?\s]|$)[।.!?]?/g)||[];
   const next=()=>{if(state0!=='talk')return;if(!P.length){on?listen():st('idle');return}const u=new SpeechSynthesisUtterance(P.shift());u.lang=/[\u0900-\u097f]/.test(u.text)?'hi-IN':'en-IN';u.pitch=who.p;u.rate=who.v;u.onstart=()=>{if(me===turn&&!said){said=true;act(pickClip(mood,spoken))}};u.onend=u.onerror=next;self.hudU=u;S.speak(u)};next()}}
@@ -1076,7 +1071,6 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
   return false}
  /* ---------- live voice: one open line to Google, which answers straight in sound ---------- */
  let live=null,liveOff=0;
- const oldOut=()=>Date.now()<+(ls.get('ttsoff')||0);
  const wantsFile=q=>/pdf|ppt|excel|word|docx|xlsx|file|फ़ाइल|फाइल|पोस्टर|poster|banner|बैनर|प्रश्न ?पत्र|question paper|आवेदन|application|नोट्स|notes|वीडियो बना|video बना|लिखकर|लिख कर|लिख दो/i.test(q);
  function liveClose(){const l=live;live=null;if(l){l.fail?.('closed');try{l.ws.close()}catch{}}}
  function liveRules(){const past=(cur?.msgs||[]).slice(-6).map(m=>(m.r==='user'?'उन्होंने कहा: ':'तुमने कहा: ')+m.t.slice(0,300)).join('\n'),notes=D.notes.slice(0,15).map(n=>n.text).join('; ');
@@ -1090,13 +1084,13 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
     if(j.setupComplete){ready=true;clearTimeout(timer);live=l;ok(l)}else l.on?.(j)};
    ws.onclose=e=>{clearTimeout(timer);const why=(e.code+' '+(e.reason||'')).slice(0,110);if(live===l)live=null;if(!ready)no(Error(why));else l.fail?.(why)}})}
  /* true when she has answered; false sends the question the old way */
- async function liveTurn(q,read){const key=ls.get('gkey');if(!key||!actx||liveOff>Date.now())return false;
-  const me=++turn;hush();st('think');say(read||q);
+ async function liveTurn(q){const key=ls.get('gkey');if(!key||!actx||liveOff>Date.now())return false;
+  const me=++turn;hush();st('think');say(q);
   let l;try{l=await liveOpen(key)}catch(e){liveOff=Date.now()+60000;gnote='Live voice: '+e.message;return false}
   if(me!==turn||!d.open)return true;
   return new Promise(done=>{const src=new Set;let at=0,heardAny=false,text='',ended=false,over=false,mood='',odd=null;
    let timer=setTimeout(()=>finish('too slow'),12000);
-   const keep=()=>{const t=text.trim();if(!t||read)return;cur??={id:uid(),title:q.slice(0,60),msgs:[]};cur.msgs.push({r:'user',t:q},{r:'ai',t,by:'Fast'});save(cur);draw()};
+   const keep=()=>{const t=text.trim();if(!t)return;cur??={id:uid(),title:q.slice(0,60),msgs:[]};cur.msgs.push({r:'user',t:q},{r:'ai',t,by:'Fast'});save(cur);draw()};
    function finish(why){if(over)return;over=true;clearTimeout(timer);l.on=l.fail=null;if(gstop===stop)gstop=null;
     if(why&&!heardAny){liveClose();liveOff=Date.now()+60000;gnote='Live voice: '+why;done(false);return}
     keep();done(true);if(me===turn&&(state0==='talk'||state0==='think'))on?listen():st('idle')}
@@ -1107,15 +1101,15 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
     const buf=actx.createBuffer(1,f.length,24000);buf.copyToChannel(f,0);const n=actx.createBufferSource();n.buffer=buf;n.connect(actx.destination);at=Math.max(at,actx.currentTime+.06);n.start(at);at+=buf.duration;src.add(n);n.onended=()=>{src.delete(n);if(ended&&!src.size)finish()}};
    const feel=()=>{const m=pickClip('',text)||(/हाहा|हा हा|हँस|मज़ेदार|मजेदार/.test(text)?'laugh':/अफ़सोस|अफसोस|दुख|बुरा लगा|sorry/i.test(text)?'sad':/आँसू|रोना/.test(text)?'cry':/अरे वाह|सच में|क्या बात/.test(text)?'surprise':/शर्म/.test(text)?'shy':/सोचने दीजिए|सोचती/.test(text)?'think':'');if(m&&!mood){mood=m;act(m)}};
    l.on=j=>{if(me!==turn){stop();return}const c=j.serverContent;if(!c)return;
-    for(const part of c.modelTurn?.parts||[])if(part.inlineData?.data){if(!heardAny){heardAny=true;clearTimeout(timer);timer=setTimeout(()=>finish(),120000);st('talk');say(read||'',read?'':q)}play(part.inlineData.data)}
-    if(c.outputTranscription?.text){text+=c.outputTranscription.text;if(!read)say(text,q);feel()}
+    for(const part of c.modelTurn?.parts||[])if(part.inlineData?.data){if(!heardAny){heardAny=true;clearTimeout(timer);timer=setTimeout(()=>finish(),120000);st('talk');say('',q)}play(part.inlineData.data)}
+    if(c.outputTranscription?.text){text+=c.outputTranscription.text;say(text,q);feel()}
     if(c.turnComplete){ended=true;if(!src.size)finish(heardAny?'':'no audio')}};
    l.fail=why=>{if(heardAny){ended=true;if(!src.size)finish()}else finish(why)};
-   l.ws.send(JSON.stringify({realtimeInput:{text:read?'नीचे की बात बिना कुछ जोड़े या घटाए, भाव के साथ बोल दो:\n'+read:q}}))})}
+   l.ws.send(JSON.stringify({realtimeInput:{text:q}}))})}
  async function heard(q){if(!q){listen();return}
   if(wake){const m=q.match(/^.{0,12}?(ankush|अंकुश)[\s,।]*/i);if(!m){listen();return}q=q.slice(m[0].length).trim();if(!q){reply('जी, बोलिए।');return}}
   $('h-do').textContent='';if(local(q))return;
-  gnote='';if(oldOut()&&!wantsFile(q)&&await liveTurn(q))return;
+  gnote='';if(!wantsFile(q)&&await liveTurn(q))return;
   if(!sample){halt();say('Add your key first: close this and tap Connect key.');return}
   if(busy){reply('पिछला जवाब अभी बन रहा है।',q);return}
   st('think');say(q);persona='\n- यह आवाज़ वाली बातचीत है: बोलने लायक 1-3 छोटे वाक्य, बिना सूची, चिह्न या इमोजी। फ़ाइल माँगें तो बना दो।'+who.s+'\n- जवाब की शुरुआत में {{ }} के अंदर English में बोलने का भाव लिखो, जैसे {{cheerful}}, {{greeting}}, {{thinking}}, {{shy}}, {{surprised}}, {{proud}}, {{sad, crying}}, {{calm and professional}}, {{playful, giggling}}, {{soft and emotional}}, {{excited}}। जहाँ सच में बनता हो वहीं <laugh>, <giggle>, <sigh>, <sob>, <gasp> या <short pause> लिखो, एक जवाब में ज़्यादा से ज़्यादा दो। अंदाज़ अपने-आप प्रोफ़ेशनल और दोस्ताना रखो; वे जैसा कहें (सिर्फ़ प्रोफ़ेशनल, मस्ती वाला, भावुक) वैसा ही रखो। कोई दुखी हो तो हँसो मत, नरमी से बोलो। काम या पढ़ाई की बात में साफ़ और संजीदा रहो।';
