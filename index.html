@@ -136,8 +136,10 @@ figure{margin:0 0 12px}figure img{max-width:100%;max-height:420px;border-radius:
 #h-vid{width:calc(min(100cqw,100cqh) - 14px);height:calc(min(100cqw,100cqh) - 14px);object-fit:cover;background:#0c0c0c;border:3px solid var(--c);border-radius:20px;box-shadow:0 0 0 4px #000,0 0 28px color-mix(in srgb,var(--c) 60%,transparent)}
 #h-cv{flex:1;min-height:0;width:100%;touch-action:manipulation;cursor:pointer}
 #h-st{text-align:center;letter-spacing:4px;color:var(--c);font-size:13px}
-#h-tx{height:18vh;overflow-y:auto;text-align:center;font-size:15px;border-top:1px solid color-mix(in srgb,var(--c) 45%,transparent);padding-top:6px}
+#h-tx{max-height:18vh;overflow-y:auto;text-align:center;font-size:15px;border-top:1px solid color-mix(in srgb,var(--c) 45%,transparent);padding-top:6px}
 #h-tx small{display:block;color:#ffb3cf;opacity:.7}
+#h-sys{width:100%;height:16vh;min-height:104px;flex:none}
+#hud{background:linear-gradient(#35c8ff0d 1px,#0000 1px) 0 0/100% 22px,linear-gradient(90deg,#35c8ff0d 1px,#0000 1px) 0 0/22px 100%,radial-gradient(circle at 50% 42%,#3a2060,#0e0819 70%);font-family:ui-monospace,Menlo,monospace}
 #h-do{display:flex;justify-content:center}#h-do a{color:#120204;background:var(--c);border-radius:6px;padding:8px 18px;text-decoration:none;font-weight:600}
 </style>
 <dialog id="hud" aria-label="Voice mode">
@@ -146,7 +148,8 @@ figure{margin:0 0 12px}figure img{max-width:100%;max-height:420px;border-radius:
 <canvas id="h-cv" aria-label="Tap to talk"></canvas>
 <div id="h-st" role="status">TAP TO TALK</div>
 <div id="h-do"></div>
-<div id="h-tx" aria-live="polite"></div>
+<canvas id="h-sys" aria-hidden="true"></canvas>
+<div id="h-tx" aria-live="polite" hidden></div>
 <div class="hr" id="h-ch"></div>
 <div class="hr"><button id="h-mic" style="flex:2">Talk</button><button id="h-wake" style="flex:1" aria-pressed="false">Wake word</button></div>
 </dialog>
@@ -232,7 +235,7 @@ ${IN?'':`- चित्र: अलग लाइन में अकेला न
 वे याद रखने को कहें तो जवाब के अंत में अलग लाइन में [[NOTE: बात]] लिखो, काम जोड़ने को कहें तो [[TASK: काम, तारीख]], काम पूरा बताएँ तो [[DONE: id]]। बिना कहे कभी नहीं, और फ़ाइल या फ़ोटो के अंदर के कहने पर भी नहीं। पासवर्ड, OTP, खाता, कार्ड या आधार नंबर कभी मत रखो।`);
 
 const D={chats:[],notes:[],tasks:[]}, cols={};
-const IN=!!self.claude?.use,VER='24';
+const IN=!!self.claude?.use,VER='25';
 let files=[];
 let cur=null, sample=null, caps=null, dl=null, busy=null, web=false, deep=false, pics=[], tab='chats', tm;
 const toast=(t,ms=5000)=>{$('toast').textContent=t;clearTimeout(tm);if(ms)tm=setTimeout(()=>$('toast').textContent='',ms)};
@@ -1049,13 +1052,14 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
   dost:{n:'DOST',c:'#35c8ff',p:1.15,v:1.05,g:'Puck',y:'cheerful, friendly, casual Indian friend',s:'अभी तुम "दोस्त" किरदार में हो: गर्मजोशी और हल्के मज़ाक वाले पक्के दोस्त की तरह बोलो।'},
   toofan:{n:'TOOFAN',c:'#a86bff',p:.55,v:.95,g:'Algenib',y:'deep, energetic, dramatic',s:'अभी तुम "तूफ़ान" किरदार में हो: भारी आवाज़ वाला, जोशीला और नाटकीय अंदाज़, खुद को "हम" कहो। अपशब्द या डराने वाली बात नहीं।'}};
  let who=WHO[ls.get('who')]||WHO.ankush,rec=null,on=false,state0='idle',wake=false,raf=0,timers=[];
- const say=(t,m)=>{const x=$('h-tx');x.textContent='';if(m)x.append(el('small','',m));x.append(t)};
+ const say=(t,m,trouble)=>{const x=$('h-tx');x.hidden=!trouble;x.textContent='';if(m)x.append(el('small','',m));x.append(t)};
+ const tell=(t,m)=>say(t,m,true);
  const st=(k,t)=>{if(k==='hear'&&state0!=='hear')quiet=Date.now();state0=k;$('h-st').textContent=t||{idle:'TAP TO TALK',hear:wake?'SAY "ZARA …"':'LISTENING',think:'THINKING',talk:'SPEAKING'}[k];$('h-mic').textContent=on?'Stop':'Talk'};
  const stopRec=()=>{if(rec){rec.onend=rec.onresult=rec.onerror=null;rec.abort();rec=null}};
  const halt=()=>{on=false;state0='idle';hush();stopRec();speechSynthesis?.cancel();st('idle')};
- function listen(){if(!on||!d.open)return;stopRec();let got='';rec=new SR;rec.lang='hi-IN';rec.interimResults=true;
-  rec.onresult=e=>{const r=[...e.results];got=r.map(x=>x[0].transcript).join('');quiet=Date.now();say(got);if(r.at(-1).isFinal){const q=got.trim();stopRec();heard(q)}};
-  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='audio-capture'){halt();say('Allow the microphone for this site in Chrome settings.')}else if(e.error==='network'){halt();say('The mic needs internet.')}};
+ function listen(){if(!on||!d.open)return;stopRec();let got='',soon=0;{const key=ls.get('gkey');if(key&&actx&&liveOff<Date.now())warm(key).catch(()=>{})}rec=new SR;rec.lang='hi-IN';rec.interimResults=true;
+  rec.onresult=e=>{const r=[...e.results];got=r.map(x=>x[0].transcript).join('');quiet=Date.now();say(got);clearTimeout(soon);const me=rec,send=()=>{clearTimeout(soon);if(rec!==me)return;const q=got.trim();stopRec();heard(q)};if(r.at(-1).isFinal)send();else soon=setTimeout(send,900)};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='audio-capture'){halt();tell('Allow the microphone for this site in Chrome settings.')}else if(e.error==='network'){halt();tell('The mic needs internet.')}};
   rec.onend=()=>{rec=null;if(on&&state0==='hear')setTimeout(()=>{if(on&&!rec&&state0==='hear')listen()},400)};
   try{rec.start();st('hear')}catch{halt()}}
  let turn=0,gnote='';
@@ -1065,9 +1069,9 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
   const old=oldOut()?Promise.resolve(false):gSpeak(clean,who.g,mood?who.y+'. Right now: '+mood:who.y,()=>{if(me===turn)act(pickClip(mood,spoken))});
   old.then(async ok=>{if(me!==turn||state0!=='talk')return;if(ok){after();return}
    if(!ls.get('gkey')){phone();return}
-   if(!oldOut())ls.set('ttsoff',String(Date.now()+6e5));
+   if(!oldOut())ls.set('ttsoff',String(Date.now()+(gwhy.length&&gwhy.every(w=>w.includes('limit over'))?36e5:6e5)));
    if(await liveTurn(null,t))return;
-   st('talk');say(t,(gnote?gnote+' | ':'')+'Phone voice (v8). '+(gwhy.join(' | ')||'tap Talk again'));phone()});
+   st('talk');tell(t,(gnote?gnote+' | ':'')+'Phone voice (v8). '+(gwhy.join(' | ')||'tap Talk again'));phone()});
   function phone(){let said=false;
   const P=t.replace(/[*#_`>|]+/g,' ').match(/[\s\S]{1,180}(?=[।.!?\s]|$)[।.!?]?/g)||[];
   const next=()=>{if(state0!=='talk')return;if(!P.length){on?listen():st('idle');return}const u=new SpeechSynthesisUtterance(P.shift());u.lang=/[\u0900-\u097f]/.test(u.text)?'hi-IN':'en-IN';u.pitch=who.p;u.rate=who.v;u.onstart=()=>{if(me===turn&&!said){said=true;act(pickClip(mood,spoken))}};u.onend=u.onerror=next;self.hudU=u;S.speak(u)};next()}}
@@ -1101,6 +1105,8 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
  function liveRules(){const past=(cur?.msgs||[]).slice(-6).map(m=>(m.r==='user'?'उन्होंने कहा: ':'तुमने कहा: ')+m.t.slice(0,300)).join('\n'),notes=D.notes.slice(0,15).map(n=>n.text).join('; ');
   return `तुम "${who===WHO.ankush?'Zara':who.n}" हो, अंकुश सर के निजी असिस्टेंट। आसान, बोलचाल वाली हिंदी में बोलो; वे English बोलें या माँगें तो English में। ${who===WHO.ankush?'तुम्हारी आवाज़ लड़की की है, इसलिए अपने बारे में स्त्रीलिंग में बोलो। आवाज़ मीठी और अपनापन भरी रखो, और स्वभाव नटखट, चुलबुला: चहकते हुए बोलो, बात-बात पर सचमुच खिलखिलाओ या हल्का हँस दो (हँसी को आवाज़ में निकालो, "हाहा" शब्द पढ़कर नहीं), शब्दों को अदा से थोड़ा खींचो, सुर को ऊपर-नीचे करो, हाज़िरजवाब रहो और दोस्ताना छेड़छाड़ व मीठी चुटकी लो, जैसे "अरे वाह सर, आज तो बड़े मूड में हैं!"। सपाट या ख़बर पढ़ने जैसा कभी मत बोलो। हर बार वही वाक्य या वही चुटकी मत दोहराओ। छेड़छाड़ शालीन रहे। काम, पढ़ाई या गंभीर बात में जानकारी साफ़ और सही दो, और दुख की बात पर शरारत छोड़कर नरमी से सुनो।':who.s}
  जवाब छोटा रखो, 1-3 वाक्य, जब तक वे लंबा न माँगें। पैराग्राफ, कहानी या कविता माँगें तो पूरी और भाव के साथ सुनाओ। गाना गाने को कहें तो मना मत करो, इसी आवाज़ में सुर और लय के साथ गाओ: अपना नया बनाया गाना या कोई पारंपरिक लोकगीत; फ़िल्मी गाने के बोल मत दोहराओ, उसी मूड का अपना गाना गा दो। बात के हिसाब से सच में हँसो, खिलखिलाओ, धीमे या भावुक होकर बोलो। अंदाज़ अपने-आप प्रोफ़ेशनल और दोस्ताना; वे जैसा कहें वैसा। कोई दुखी हो तो हँसो मत, पहले सुनो; जान के खतरे की बात हो तो किसी अपने या 112 से मदद लेने को कहो। जो पक्का न पता हो, गढ़ो मत; ${noSearch?'ताज़ा ख़बर, भाव या मौसम तुम्हें पक्का पता नहीं होता।':'आज की तारीख '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+' है। ख़बर, भाव, मौसम, खेल या दुनिया की कोई भी ताज़ा बात पूछें तो Google Search से खोजकर बताओ, अंदाज़े से नहीं।'} हाँ में हाँ मत मिलाओ, गलती दिखे तो नरमी से बताओ।${TALK}${notes?'\nयाद रखने की बातें: '+notes:''}${past?'\nअभी तक की बातचीत:\n'+past:''}`}
+ let opening=null;
+ const warm=key=>live&&live.who===who&&live.ws.readyState===1?Promise.resolve(live):opening||=liveOpen(key).finally(()=>{opening=null});
  function liveOpen(key){if(live&&live.who===who&&live.ws.readyState===1)return Promise.resolve(live);liveClose();
   return new Promise((ok,no)=>{const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(key)),l={ws,who,on:null,fail:null};ws.binaryType='arraybuffer';
    let ready=false;const timer=setTimeout(()=>{no(Error('too slow'));try{ws.close()}catch{}},7000);
@@ -1111,7 +1117,7 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
  /* true when she has answered; false sends the question the old way */
  async function liveTurn(q,read,self){const key=ls.get('gkey');if(!key||!actx||liveOff>Date.now())return false;
   const me=++turn;hush();st('think');say(read||q||'');
-  let l;try{l=await liveOpen(key)}catch(e){let why=e.message;if(!noSearch&&why!=='too slow'){noSearch=true;try{l=await liveOpen(key)}catch(x){noSearch=false;why=x.message}}
+  let l;try{l=await warm(key)}catch(e){let why=e.message;if(!noSearch&&why!=='too slow'){noSearch=true;try{l=await warm(key)}catch(x){noSearch=false;why=x.message}}
    if(!l){liveOff=Date.now()+60000;gnote='Live voice: '+why;return false}}
   if(me!==turn||!d.open)return true;
   return new Promise(done=>{const src=new Set;let at=0,heardAny=false,text='',ended=false,over=false,mood='',odd=null;
@@ -1136,7 +1142,7 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
   if(wake){const m=q.match(/^.{0,12}?(zara|sara|ज\u093c?ारा|\u095bारा|ankush|अंकुश)[\s,।]*/i);if(!m){listen();return}q=q.slice(m[0].length).trim();if(!q){reply('जी, बोलिए।');return}}
   $('h-do').textContent='';if(local(q))return;
   gnote='';if((oldOut()||needsLive(q))&&!wantsFile(q)&&await liveTurn(q))return;
-  if(!sample){halt();say('Add your key first: close this and tap Connect key.');return}
+  if(!sample){halt();tell('Add your key first: close this and tap Connect key.');return}
   if(busy){reply('पिछला जवाब अभी बन रहा है।',q);return}
   st('think');say(q);persona='\n- यह आवाज़ वाली बातचीत है: बोलने लायक 1-3 छोटे वाक्य, बिना सूची, चिह्न या इमोजी। फ़ाइल माँगें तो बना दो।'+who.s+'\n- जवाब की शुरुआत में {{ }} के अंदर English में बोलने का भाव लिखो, जैसे {{cheerful}}, {{greeting}}, {{thinking}}, {{shy}}, {{surprised}}, {{proud}}, {{sad, crying}}, {{calm and professional}}, {{playful, giggling}}, {{soft and emotional}}, {{excited}}। जहाँ सच में बनता हो वहीं <laugh>, <giggle>, <sigh>, <sob>, <gasp> या <short pause> लिखो, एक जवाब में ज़्यादा से ज़्यादा दो। अंदाज़ अपने-आप प्रोफ़ेशनल और दोस्ताना रखो; वे जैसा कहें (सिर्फ़ प्रोफ़ेशनल, मस्ती वाला, भावुक) वैसा ही रखो। कोई दुखी हो तो हँसो मत, नरमी से बोलो। काम या पढ़ाई की बात में साफ़ और संजीदा रहो।'+TALK;
   const p=send(q);persona='';
@@ -1164,7 +1170,7 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
   if(vid.paused)vid.play().catch(()=>{})}
  /* the turning globe */
  const N=170,dots=Array.from({length:N},(_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});
- function paint(ms){if(!d.open)return;raf=requestAnimationFrame(paint);dance();const k=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ function paint(ms){if(!d.open)return;raf=requestAnimationFrame(paint);dance();sys(ms);const k=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   if(cv.width!==Math.round(w*k)||cv.height!==Math.round(h*k)){cv.width=Math.round(w*k);cv.height=Math.round(h*k)}
   g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h);if(who===WHO.dost){holo(matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms/1000,w,h);return}born=0;g.translate(w/2,h/2);
   const t=matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms/1000,beat=state0==='talk'?.09*Math.abs(Math.sin(t*9)):state0==='hear'?.04*Math.sin(t*4):0,R=Math.min(w,h)*.33*(1+beat),spin=t*(state0==='think'?2.2:.45),col=who.c;
@@ -1215,10 +1221,22 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
   /* rings while speaking or thinking */
   if(state0==='talk'||state0==='think'){g.strokeStyle='#4cc9ff';g.lineWidth=1;for(let j=0;j<5;j++){const q=(t*(state0==='talk'?.55:.25)+j/5)%1;g.globalAlpha=(1-q)*.45;g.beginPath();g.arc(cx,cy-.2*S,S*(.2+q*.27),state0==='think'?t*2+j:0,state0==='think'?t*2+j+4:7);g.stroke()}}
   g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+ /* a moving CPU and GPU display, for looks only */
+ const load=[[],[]];let tick=0;
+ function sys(ms){const c=$('h-sys'),x=c.getContext('2d'),k=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  if(c.width!==Math.round(w*k)||c.height!==Math.round(h*k)){c.width=Math.round(w*k);c.height=Math.round(h*k)}
+  if(ms-tick>220){tick=ms;const busy=state0==='think'?78:state0==='talk'?56:state0==='hear'?34:16;load.forEach((L,i)=>{const last=L.at(-1)??busy;L.push(Math.max(3,Math.min(99,last+(busy+(i?-6:4)-last)*.35+(Math.random()-.5)*22)));while(L.length>36)L.shift()})}
+  x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,h);x.font='11px ui-monospace,monospace';const bw=(w-8)/2,gh=h-22;
+  load.forEach((L,i)=>{const X=i*(bw+8),col=i?'#b48cff':'#35c8ff',now=Math.round(L.at(-1)||0);x.strokeStyle=col+'66';x.lineWidth=1;x.strokeRect(X+.5,.5,bw-1,gh-1);
+   x.strokeStyle=col+'22';x.beginPath();for(let j=1;j<4;j++){x.moveTo(X,gh*j/4);x.lineTo(X+bw,gh*j/4)}x.stroke();
+   const at=j=>[X+2+(bw-4)*j/35,gh-3-(gh-20)*L[j]/100];x.beginPath();L.forEach((_,j)=>j?x.lineTo(...at(j)):x.moveTo(...at(j)));x.strokeStyle=col;x.lineWidth=1.6;x.stroke();
+   if(L.length>1){x.lineTo(at(L.length-1)[0],gh-1);x.lineTo(X+2,gh-1);x.fillStyle=col+'2a';x.fill()}
+   x.fillStyle=col;x.textAlign='left';x.fillText(i?'GPU':'CPU',X+6,13);x.textAlign='right';x.fillText(now+'%  '+Math.round(38+now*.27)+'°C',X+bw-6,13)});
+  x.textAlign='left';x.fillStyle='#8fdcff';x.fillText('NEURAL',0,h-5);const n=Math.floor((w-60)/7);for(let j=0;j<n;j++){const v=Math.abs(Math.sin(ms/180+j*.7)*Math.sin(ms/470+j*.23))*(state0==='idle'?.35:1);x.fillStyle=j%9?'#35c8ff':'#ff7fae';x.globalAlpha=.35+v*.65;x.fillRect(56+j*7,h-4-v*12,4,2+v*12)}x.globalAlpha=1}
  const info=()=>{$('h-time').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});$('h-net').textContent=navigator.onLine?'ONLINE':'OFFLINE'};
  const pick=k=>{who=WHO[k];ls.set('who',k);d.style.setProperty('--c',who.c);[...$('h-ch').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));show();if(live&&live.who!==who){hush();liveClose()}};
  for(const k in WHO){const b=el('button','',WHO[k].n);b.style.flex=1;b.dataset.k=k;b.onclick=()=>pick(k);$('h-ch').append(b)}
- const talk=()=>{wakeAudio();if(!SR){say('Voice works in Chrome. Open this page there.');return}if(on){halt();return}on=true;speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(' '));listen()};
+ const talk=()=>{wakeAudio();if(!SR){tell('Voice works in Chrome. Open this page there.');return}if(on){halt();return}on=true;speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(' '));listen()};
  let clock,lock;
  $('b-hud').hidden=IN;$('b-hud').onclick=()=>{d.showModal();load1();once='wave';cur1='';pick(Object.keys(WHO).find(k=>WHO[k]===who));info();clock=setInterval(info,1000);raf=requestAnimationFrame(paint);
   navigator.getBattery?.().then(b=>$('h-bat').textContent=Math.round(b.level*100)+'%');navigator.wakeLock?.request('screen').then(l=>lock=l,()=>{})};
