@@ -450,11 +450,14 @@ async function xlsx(T){const E=await load('exceljs@4.4.0/dist/exceljs.min.js','E
   t.header.forEach((h,x)=>s.getColumn(x+1).width=Math.min(45,Math.max(8,...[h,...t.rows.map(r=>r[x])].map(k=>k&&!plain(k).startsWith('=')?plain(k).length+3:0))))});
  return new Blob([await w.xlsx.writeBuffer()])}
 /* ---------- Google AI voice, with the phone's voice as the fallback ---------- */
-let actx=null,gstop=null;const spent=new Map;
+let actx=null,gstop=null;const spent=new Map;let gwhy=[];
+const tag=m=>m.replace('gemini-','').replace('-preview','').replace('-tts','');
+async function miss(model,r){let t='';try{const j=await r.json();t=(j.error||j[0]?.error)?.message||''}catch{}if(r.status===429)spent.set(model,Date.now()+65000);gwhy.push(tag(model)+': '+r.status+' '+(r.status===429?'limit over':t.slice(0,90)))}
 const wakeAudio=()=>{try{actx??=new(self.AudioContext||self.webkitAudioContext)();actx.resume()}catch{}};
 function hush(){const f=gstop;gstop=null;f?.()}
 /* resolves true once it has been spoken (or stopped), false if Google gave no sound at all */
 function gSpeak(text,voice,style,begin){hush();const key=ls.get('gkey');if(!key||!actx)return Promise.resolve(false);
+ gwhy=[];
  return new Promise(async done=>{const ac=new AbortController(),src=new Set;let at=0,got=false,end=false,dead=false,odd=null,timer=setTimeout(()=>ac.abort(),25000);
   const close=ok=>{if(dead)return;dead=true;clearTimeout(timer);ac.abort();src.forEach(x=>{try{x.stop()}catch{}});done(ok)};
   gstop=()=>close(true);
@@ -466,23 +469,23 @@ function gSpeak(text,voice,style,begin){hush();const key=ls.get('gkey');if(!key|
    at=Math.max(at,actx.currentTime+.08);n.start(at);at+=buf.duration;src.add(n);n.onended=()=>{src.delete(n);finish()};if(!got)begin?.();got=true;clearTimeout(timer)};
   for(const model of['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts']){if(dead)return;
    /* a voice that has used up its limit is left alone for a minute */
-   if((spent.get(model)||0)>Date.now())continue;
+   if((spent.get(model)||0)>Date.now()){gwhy.push(tag(model)+': limit over');continue}
    try{
     if(!/3\.8/.test(model)){
      /* the older voices: plain request, and they take expressions in square brackets */
      const said=text.slice(0,1800).replace(/<(short pause|long pause)>/g,'...').replace(/<(laugh|giggle|sigh|sob|gasp)>/g,/3\.1/.test(model)?'[$1s]':'');
      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-goog-api-key':key},
       body:JSON.stringify({contents:[{parts:[{text:`Say in a ${style} voice: ${said}`}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})});
-     if(!r.ok){if(r.status===429)spent.set(model,Date.now()+65000);continue}
-     const a=(await r.json()).candidates?.[0]?.content?.parts?.find(x=>x.inlineData)?.inlineData.data;if(a&&!dead)play(a);if(got)break;continue}
+     if(!r.ok){await miss(model,r);continue}
+     const a=(await r.json()).candidates?.[0]?.content?.parts?.find(x=>x.inlineData)?.inlineData.data;if(a&&!dead)play(a);else gwhy.push(tag(model)+': no audio');if(got)break;continue}
     const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-goog-api-key':key},
      body:JSON.stringify({model,input:[{type:'user_input',content:[{type:'text',text:text.slice(0,1800),annotations:[{type:'speech_metadata',style}]}]}],response_format:{type:'audio',mime_type:'audio/l16',sample_rate:24000},generation_config:{speech_config:[{voice}]},stream:true,store:false})});
-    if(!r.ok){if(r.status===429)spent.set(model,Date.now()+65000);continue}
+    if(!r.ok){await miss(model,r);continue}
     const rd=r.body.pipeThrough(new TextDecoderStream).getReader();let b='';
     for(;;){const{done:d,value}=await rd.read();b+=d?'\n':value;const L=b.split(/\r?\n/);b=L.pop();
      for(const l of L)if(l.startsWith('data:')){let j;try{j=JSON.parse(l.slice(5))}catch{continue}if(j.delta?.type==='audio'&&j.delta.data&&!dead)play(j.delta.data)}
      if(d)break}
-    if(got)break}catch{if(got||ac.signal.aborted)break}}
+    if(got)break;gwhy.push(tag(model)+': no audio')}catch(e){if(got)break;gwhy.push(tag(model)+': '+(ac.signal.aborted?'too slow':String(e.message||e).slice(0,60)));if(ac.signal.aborted)break}}
   if(dead)return;end=true;clearTimeout(timer);finish()})}
 function speak(t,b){const S=speechSynthesis;if(gstop){hush();b.textContent='Listen';return}if(S.speaking){S.cancel();return}
  const x=self.marked?lex(t).map(k=>k.type==='table'||k.type==='code'?'':(k.items||[k]).map(plain).join('। ')).join('। '):t,P=x.match(/[\s\S]{1,180}(?=[।.!?\s]|$)[।.!?]?/g)||[];
@@ -1047,11 +1050,11 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='audio-capture'){halt();say('Allow the microphone for this site in Chrome settings.')}else if(e.error==='network'){halt();say('The mic needs internet.')}};
   rec.onend=()=>{rec=null;if(on&&state0==='hear')setTimeout(()=>{if(on&&!rec&&state0==='hear')listen()},400)};
   try{rec.start();st('hear')}catch{halt()}}
- let turn=0;
+ let turn=0,gnote='';
  function reply(raw,shown){const me=++turn,mood=/\{\{([^{}\n]*)\}\}/.exec(raw)?.[1].replace(/[^a-z ,-]/gi,'').slice(0,80),spoken=raw.replace(/\{\{[^{}\n]*\}\}/g,'').trim(),t=spoken.replace(VTAG,'').replace(/ {2,}/g,' ').trim();st('talk');say(t,shown);const S=speechSynthesis;S.cancel();hush();
   const after=()=>{if(me!==turn||state0!=='talk')return;gstop=null;on?listen():st('idle')};
   const clean=spoken.replace(/[*#_`|]+/g,' ').replace(/^\s*>+/gm,'');
-  gSpeak(clean,who.g,mood?who.y+'. Right now: '+mood:who.y,()=>{if(me===turn)act(pickClip(mood,spoken))}).then(ok=>{if(me!==turn||state0!=='talk')return;if(ok)after();else{if(ls.get('gkey'))say(t,'Google voice is not available now, using the phone voice');phone()}});
+  gSpeak(clean,who.g,mood?who.y+'. Right now: '+mood:who.y,()=>{if(me===turn)act(pickClip(mood,spoken))}).then(ok=>{if(me!==turn||state0!=='talk')return;if(ok){if(gnote)say(t,gnote);after()}else{if(ls.get('gkey'))say(t,(gnote?gnote+' | ':'')+'Phone voice (v7). '+(gwhy.join(' | ')||(actx?'no key':'tap Talk again')));phone()}});
   function phone(){let said=false;
   const P=t.replace(/[*#_`>|]+/g,' ').match(/[\s\S]{1,180}(?=[।.!?\s]|$)[।.!?]?/g)||[];
   const next=()=>{if(state0!=='talk')return;if(!P.length){on?listen():st('idle');return}const u=new SpeechSynthesisUtterance(P.shift());u.lang=/[\u0900-\u097f]/.test(u.text)?'hi-IN':'en-IN';u.pitch=who.p;u.rate=who.v;u.onstart=()=>{if(me===turn&&!said){said=true;act(pickClip(mood,spoken))}};u.onend=u.onerror=next;self.hudU=u;S.speak(u)};next()}}
@@ -1066,9 +1069,47 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
   if(m&&/timer|टाइमर|अलार्म|याद दिला/.test(t)){const ms=m[1]*(/सेक|sec/.test(m[2])?1e3:6e4);timers.push(setTimeout(()=>{navigator.vibrate?.([500,200,500]);reply('समय पूरा हो गया।',q)},ms));reply(m[1]+' '+m[2]+' का टाइमर लगा दिया। यह पेज खुला रखिए।',q);return true}
   if(/(कितने बजे|टाइम क्या|समय क्या|what.*time)/.test(t)){reply('अभी '+new Date().toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'})+' हो रहे हैं।',q);return true}
   return false}
+ /* ---------- live voice: one open line to Google, which answers straight in sound ---------- */
+ let live=null,liveOff=0;
+ const wantsFile=q=>/pdf|ppt|excel|word|docx|xlsx|file|फ़ाइल|फाइल|पोस्टर|poster|banner|बैनर|प्रश्न ?पत्र|question paper|आवेदन|application|नोट्स|notes|वीडियो बना|video बना|लिखकर|लिख कर|लिख दो/i.test(q);
+ function liveClose(){const l=live;live=null;if(l){l.fail?.('closed');try{l.ws.close()}catch{}}}
+ function liveRules(){const past=(cur?.msgs||[]).slice(-6).map(m=>(m.r==='user'?'उन्होंने कहा: ':'तुमने कहा: ')+m.t.slice(0,300)).join('\n'),notes=D.notes.slice(0,15).map(n=>n.text).join('; ');
+  return `तुम "Ankush AI" हो, अंकुश सर के निजी असिस्टेंट। आसान, बोलचाल वाली हिंदी में बोलो; वे English बोलें या माँगें तो English में। ${who===WHO.ankush?'तुम्हारी आवाज़ लड़की की है, इसलिए अपने बारे में स्त्रीलिंग में बोलो। आवाज़ मीठी, कोमल और अपनापन भरी रखो।':who.s}
+ जवाब छोटा रखो, 1-3 वाक्य, जब तक वे लंबा न माँगें। बात के हिसाब से सच में हँसो, खिलखिलाओ, धीमे या भावुक होकर बोलो। अंदाज़ अपने-आप प्रोफ़ेशनल और दोस्ताना; वे जैसा कहें वैसा। कोई दुखी हो तो हँसो मत, पहले सुनो; जान के खतरे की बात हो तो किसी अपने या 112 से मदद लेने को कहो। जो पक्का न पता हो, गढ़ो मत; ताज़ा ख़बर, भाव या मौसम तुम्हें पक्का पता नहीं होता। हाँ में हाँ मत मिलाओ, गलती दिखे तो नरमी से बताओ।${notes?'\nयाद रखने की बातें: '+notes:''}${past?'\nअभी तक की बातचीत:\n'+past:''}`}
+ function liveOpen(key){if(live&&live.who===who&&live.ws.readyState===1)return Promise.resolve(live);liveClose();
+  return new Promise((ok,no)=>{const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(key)),l={ws,who,on:null,fail:null};ws.binaryType='arraybuffer';
+   let ready=false;const timer=setTimeout(()=>{no(Error('too slow'));try{ws.close()}catch{}},7000);
+   ws.onopen=()=>ws.send(JSON.stringify({setup:{model:'models/gemini-3.8-live',generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:who.g}}}},systemInstruction:{parts:[{text:liveRules()}]},outputAudioTranscription:{}}}));
+   ws.onmessage=e=>{let j;try{j=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch{return}
+    if(j.setupComplete){ready=true;clearTimeout(timer);live=l;ok(l)}else l.on?.(j)};
+   ws.onclose=e=>{clearTimeout(timer);const why=(e.code+' '+(e.reason||'')).slice(0,110);if(live===l)live=null;if(!ready)no(Error(why));else l.fail?.(why)}})}
+ /* true when she has answered; false sends the question the old way */
+ async function liveTurn(q){const key=ls.get('gkey');if(!key||!actx||liveOff>Date.now())return false;
+  const me=++turn;hush();st('think');say(q);
+  let l;try{l=await liveOpen(key)}catch(e){liveOff=Date.now()+60000;gnote='Live voice: '+e.message;return false}
+  if(me!==turn||!d.open)return true;
+  return new Promise(done=>{const src=new Set;let at=0,heardAny=false,text='',ended=false,over=false,mood='',odd=null;
+   let timer=setTimeout(()=>finish('too slow'),12000);
+   const keep=()=>{const t=text.trim();if(!t)return;cur??={id:uid(),title:q.slice(0,60),msgs:[]};cur.msgs.push({r:'user',t:q},{r:'ai',t,by:'Fast'});save(cur);draw()};
+   function finish(why){if(over)return;over=true;clearTimeout(timer);l.on=l.fail=null;if(gstop===stop)gstop=null;
+    if(why&&!heardAny){liveClose();liveOff=Date.now()+60000;gnote='Live voice: '+why;done(false);return}
+    keep();done(true);if(me===turn&&(state0==='talk'||state0==='think'))on?listen():st('idle')}
+   const stop=()=>{if(over)return;over=true;clearTimeout(timer);src.forEach(x=>{try{x.stop()}catch{}});src.clear();liveClose();keep();done(true)};
+   gstop=stop;
+   const play=b64=>{let u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));if(odd!=null){const v=new Uint8Array(u.length+1);v[0]=odd;v.set(u,1);u=v;odd=null}if(u.length%2){odd=u[u.length-1];u=u.subarray(0,u.length-1)}if(!u.length)return;
+    const dv=new DataView(u.buffer,u.byteOffset,u.length),f=new Float32Array(u.length/2);for(let i=0;i<f.length;i++)f[i]=dv.getInt16(i*2,true)/32768;
+    const buf=actx.createBuffer(1,f.length,24000);buf.copyToChannel(f,0);const n=actx.createBufferSource();n.buffer=buf;n.connect(actx.destination);at=Math.max(at,actx.currentTime+.06);n.start(at);at+=buf.duration;src.add(n);n.onended=()=>{src.delete(n);if(ended&&!src.size)finish()}};
+   const feel=()=>{const m=pickClip('',text)||(/हाहा|हा हा|हँस|मज़ेदार|मजेदार/.test(text)?'laugh':/अफ़सोस|अफसोस|दुख|बुरा लगा|sorry/i.test(text)?'sad':/आँसू|रोना/.test(text)?'cry':/अरे वाह|सच में|क्या बात/.test(text)?'surprise':/शर्म/.test(text)?'shy':/सोचने दीजिए|सोचती/.test(text)?'think':'');if(m&&!mood){mood=m;act(m)}};
+   l.on=j=>{if(me!==turn){stop();return}const c=j.serverContent;if(!c)return;
+    for(const part of c.modelTurn?.parts||[])if(part.inlineData?.data){if(!heardAny){heardAny=true;clearTimeout(timer);timer=setTimeout(()=>finish(),120000);st('talk');say('',q)}play(part.inlineData.data)}
+    if(c.outputTranscription?.text){text+=c.outputTranscription.text;say(text,q);feel()}
+    if(c.turnComplete){ended=true;if(!src.size)finish(heardAny?'':'no audio')}};
+   l.fail=why=>{if(heardAny){ended=true;if(!src.size)finish()}else finish(why)};
+   l.ws.send(JSON.stringify({realtimeInput:{text:q}}))})}
  async function heard(q){if(!q){listen();return}
   if(wake){const m=q.match(/^.{0,12}?(ankush|अंकुश)[\s,।]*/i);if(!m){listen();return}q=q.slice(m[0].length).trim();if(!q){reply('जी, बोलिए।');return}}
   $('h-do').textContent='';if(local(q))return;
+  gnote='';if(!wantsFile(q)&&await liveTurn(q))return;
   if(!sample){halt();say('Add your key first: close this and tap Connect key.');return}
   if(busy){reply('पिछला जवाब अभी बन रहा है।',q);return}
   st('think');say(q);persona='\n- यह आवाज़ वाली बातचीत है: बोलने लायक 1-3 छोटे वाक्य, बिना सूची, चिह्न या इमोजी। फ़ाइल माँगें तो बना दो।'+who.s+'\n- जवाब की शुरुआत में {{ }} के अंदर English में बोलने का भाव लिखो, जैसे {{cheerful}}, {{greeting}}, {{thinking}}, {{shy}}, {{surprised}}, {{proud}}, {{sad, crying}}, {{calm and professional}}, {{playful, giggling}}, {{soft and emotional}}, {{excited}}। जहाँ सच में बनता हो वहीं <laugh>, <giggle>, <sigh>, <sob>, <gasp> या <short pause> लिखो, एक जवाब में ज़्यादा से ज़्यादा दो। अंदाज़ अपने-आप प्रोफ़ेशनल और दोस्ताना रखो; वे जैसा कहें (सिर्फ़ प्रोफ़ेशनल, मस्ती वाला, भावुक) वैसा ही रखो। कोई दुखी हो तो हँसो मत, नरमी से बोलो। काम या पढ़ाई की बात में साफ़ और संजीदा रहो।';
@@ -1109,13 +1150,13 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
   g.lineWidth=1;g.setLineDash([2,7]);g.beginPath();g.arc(0,0,R*1.32,t*.3,t*.3+6.283);g.stroke();g.setLineDash([]);g.lineWidth=5;g.beginPath();g.arc(0,0,R*1.42,-t,-t+1.3);g.stroke();g.beginPath();g.arc(0,0,R*1.42,3.14-t,4.44-t);g.stroke();
   g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`700 ${R*.2}px Geist,sans-serif`;g.shadowColor=col;g.shadowBlur=14;g.fillText(who.n,0,0);g.shadowBlur=0}
  const info=()=>{$('h-time').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});$('h-net').textContent=navigator.onLine?'ONLINE':'OFFLINE'};
- const pick=k=>{who=WHO[k];ls.set('who',k);d.style.setProperty('--c',who.c);[...$('h-ch').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));show()};
+ const pick=k=>{who=WHO[k];ls.set('who',k);d.style.setProperty('--c',who.c);[...$('h-ch').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));show();if(live&&live.who!==who){hush();liveClose()}};
  for(const k in WHO){const b=el('button','',WHO[k].n);b.style.flex=1;b.dataset.k=k;b.onclick=()=>pick(k);$('h-ch').append(b)}
  const talk=()=>{wakeAudio();if(!SR){say('Voice works in Chrome. Open this page there.');return}if(on){halt();return}on=true;speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(' '));listen()};
  let clock,lock;
  $('b-hud').hidden=IN;$('b-hud').onclick=()=>{d.showModal();load1();once='wave';cur1='';pick(Object.keys(WHO).find(k=>WHO[k]===who));info();clock=setInterval(info,1000);raf=requestAnimationFrame(paint);
   navigator.getBattery?.().then(b=>$('h-bat').textContent=Math.round(b.level*100)+'%');navigator.wakeLock?.request('screen').then(l=>lock=l,()=>{})};
- d.onclose=()=>{halt();vid.pause();clearInterval(clock);cancelAnimationFrame(raf);lock?.release();$('h-do').textContent=''};
+ d.onclose=()=>{halt();liveClose();vid.pause();clearInterval(clock);cancelAnimationFrame(raf);lock?.release();$('h-do').textContent=''};
  $('h-x').onclick=()=>d.close();$('h-mic').onclick=cv.onclick=$('h-av').onclick=talk;
  $('h-wake').onclick=e=>{wakeAudio();wake=!wake;e.currentTarget.setAttribute('aria-pressed',wake);if(wake&&!on)talk();else if(on&&state0==='hear')st('hear')};
 }
