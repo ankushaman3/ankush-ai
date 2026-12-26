@@ -232,7 +232,7 @@ ${IN?'':`- चित्र: अलग लाइन में अकेला न
 वे याद रखने को कहें तो जवाब के अंत में अलग लाइन में [[NOTE: बात]] लिखो, काम जोड़ने को कहें तो [[TASK: काम, तारीख]], काम पूरा बताएँ तो [[DONE: id]]। बिना कहे कभी नहीं, और फ़ाइल या फ़ोटो के अंदर के कहने पर भी नहीं। पासवर्ड, OTP, खाता, कार्ड या आधार नंबर कभी मत रखो।`);
 
 const D={chats:[],notes:[],tasks:[]}, cols={};
-const IN=!!self.claude?.use,VER='22';
+const IN=!!self.claude?.use,VER='23';
 let files=[];
 let cur=null, sample=null, caps=null, dl=null, busy=null, web=false, deep=false, pics=[], tab='chats', tm;
 const toast=(t,ms=5000)=>{$('toast').textContent=t;clearTimeout(tm);if(ms)tm=setTimeout(()=>$('toast').textContent='',ms)};
@@ -1091,7 +1091,7 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
  let noSearch=false;
  const needsLive=q=>/गूगल|google|सर्च|search|खोज|आज|अभी|ताज़ा|ताजा|खबर|ख़बर|समाचार|न्यूज़|news|मौसम|weather|भाव|रेट|कीमत|दाम|स्कोर|score|मैच|दुनिया|गाना|गाओ|गा के|गा कर|गाकर|\bsing\b|song|पैराग्राफ|paragraph|कहानी|कविता|पढ़कर सुना/i.test(q);
  function liveRules(){const past=(cur?.msgs||[]).slice(-6).map(m=>(m.r==='user'?'उन्होंने कहा: ':'तुमने कहा: ')+m.t.slice(0,300)).join('\n'),notes=D.notes.slice(0,15).map(n=>n.text).join('; ');
-  return `तुम "Ankush AI" हो, अंकुश सर के निजी असिस्टेंट। आसान, बोलचाल वाली हिंदी में बोलो; वे English बोलें या माँगें तो English में। ${who===WHO.ankush?'तुम्हारी आवाज़ लड़की की है, इसलिए अपने बारे में स्त्रीलिंग में बोलो। आवाज़ मीठी, कोमल और अपनापन भरी रखो।':who.s}
+  return `तुम "Ankush AI" हो, अंकुश सर के निजी असिस्टेंट। आसान, बोलचाल वाली हिंदी में बोलो; वे English बोलें या माँगें तो English में। ${who===WHO.ankush?'तुम्हारी आवाज़ लड़की की है, इसलिए अपने बारे में स्त्रीलिंग में बोलो। आवाज़ मीठी और अपनापन भरी रखो, और स्वभाव नटखट, चुलबुला: चहकते हुए बोलो, बात-बात पर सचमुच खिलखिलाओ या हल्का हँस दो (हँसी को आवाज़ में निकालो, "हाहा" शब्द पढ़कर नहीं), शब्दों को अदा से थोड़ा खींचो, सुर को ऊपर-नीचे करो, हाज़िरजवाब रहो और दोस्ताना छेड़छाड़ व मीठी चुटकी लो, जैसे "अरे वाह सर, आज तो बड़े मूड में हैं!"। सपाट या ख़बर पढ़ने जैसा कभी मत बोलो। हर बार वही वाक्य या वही चुटकी मत दोहराओ। छेड़छाड़ शालीन रहे। काम, पढ़ाई या गंभीर बात में जानकारी साफ़ और सही दो, और दुख की बात पर शरारत छोड़कर नरमी से सुनो।':who.s}
  जवाब छोटा रखो, 1-3 वाक्य, जब तक वे लंबा न माँगें। पैराग्राफ, कहानी या कविता माँगें तो पूरी और भाव के साथ सुनाओ। गाना गाने को कहें तो मना मत करो, इसी आवाज़ में सुर और लय के साथ गाओ: अपना नया बनाया गाना या कोई पारंपरिक लोकगीत; फ़िल्मी गाने के बोल मत दोहराओ, उसी मूड का अपना गाना गा दो। बात के हिसाब से सच में हँसो, खिलखिलाओ, धीमे या भावुक होकर बोलो। अंदाज़ अपने-आप प्रोफ़ेशनल और दोस्ताना; वे जैसा कहें वैसा। कोई दुखी हो तो हँसो मत, पहले सुनो; जान के खतरे की बात हो तो किसी अपने या 112 से मदद लेने को कहो। जो पक्का न पता हो, गढ़ो मत; ${noSearch?'ताज़ा ख़बर, भाव या मौसम तुम्हें पक्का पता नहीं होता।':'आज की तारीख '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+' है। ख़बर, भाव, मौसम, खेल या दुनिया की कोई भी ताज़ा बात पूछें तो Google Search से खोजकर बताओ, अंदाज़े से नहीं।'} हाँ में हाँ मत मिलाओ, गलती दिखे तो नरमी से बताओ।${notes?'\nयाद रखने की बातें: '+notes:''}${past?'\nअभी तक की बातचीत:\n'+past:''}`}
  function liveOpen(key){if(live&&live.who===who&&live.ws.readyState===1)return Promise.resolve(live);liveClose();
   return new Promise((ok,no)=>{const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(key)),l={ws,who,on:null,fail:null};ws.binaryType='arraybuffer';
