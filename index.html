@@ -36,7 +36,7 @@ body:not(.chat) main{flex:none;margin-top:auto;padding-bottom:10px}body:not(.cha
 #starts b{font-size:15px;font-weight:500}
 @media(min-width:680px){#starts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
-<header><button id="b-menu" aria-label="Menu: history, new chat, settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><h1>Ankush AI<i></i></h1><span id="stat"></span><button id="b-new"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat</button></header>
+<header><button id="b-menu" aria-label="Menu: history, new chat, settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><h1>Ankush AI<i></i></h1><span id="stat"></span><button id="b-hud" aria-label="Voice mode" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ff3b47" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-20 12 12)"/></svg>Voice</button><button id="b-new"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat</button></header>
 <main id="main"><div class="w">
 <section id="hello"><div id="hero"><h2 id="hi">Hello, Ankush Sir</h2></div><div id="setup" hidden><button class="go" id="b-setup">Connect key</button></div></section>
 <div id="log" aria-live="polite"></div>
@@ -120,6 +120,29 @@ figure{margin:0 0 12px}figure img{max-width:100%;max-height:420px;border-radius:
 <label><span>Caption</span><input id="e-tx" maxlength="80"></label><label><span>Black & white</span><input type="checkbox" id="e-bw"></label></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<style>
+#hud{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:10px;background:radial-gradient(circle at 50% 42%,#2a0509,#070102 70%);color:#ffd9dc;border:0;--c:#ff3b47}
+#hud[open]{display:flex;flex-direction:column;gap:8px}
+#hud button{background:#ff3b470f;border:1px solid var(--c);color:#ffd9dc;border-radius:6px}
+#hud button[aria-pressed=true]{background:var(--c);color:#120204}
+.hr{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.hb{border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:6px;padding:4px 8px;font-size:12px;letter-spacing:1px;text-align:center;flex:1}
+.hb b{display:block;font-size:15px;color:var(--c);font-variant-numeric:tabular-nums}
+#h-cv{flex:1;min-height:0;width:100%;touch-action:manipulation;cursor:pointer}
+#h-st{text-align:center;letter-spacing:4px;color:var(--c);font-size:13px}
+#h-tx{height:18vh;overflow-y:auto;text-align:center;font-size:15px;border-top:1px solid color-mix(in srgb,var(--c) 45%,transparent);padding-top:6px}
+#h-tx small{display:block;color:#ff9aa1;opacity:.7}
+#h-do{display:flex;justify-content:center}#h-do a{color:#120204;background:var(--c);border-radius:6px;padding:8px 18px;text-decoration:none;font-weight:600}
+</style>
+<dialog id="hud" aria-label="Voice mode">
+<div class="hr"><div class="hb">TIME<b id="h-time"></b></div><div class="hb">BATTERY<b id="h-bat">--</b></div><div class="hb">NETWORK<b id="h-net"></b></div><button id="h-x" aria-label="Close voice mode">✕</button></div>
+<canvas id="h-cv" aria-label="Tap to talk"></canvas>
+<div id="h-st" role="status">TAP TO TALK</div>
+<div id="h-do"></div>
+<div id="h-tx" aria-live="polite"></div>
+<div class="hr" id="h-ch"></div>
+<div class="hr"><button id="h-mic" style="flex:2">Talk</button><button id="h-wake" style="flex:1" aria-pressed="false">Wake word</button></div>
+</dialog>
 <script>
 {
 const $=i=>document.getElementById(i), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -149,7 +172,7 @@ const WORK={
   ['School letter','Notice, circular','M4 10v4h3l7 4V6l-7 4zM18 9v6','स्कूल की ओर से एक पत्र लिखो।\nकिसे: \nविषय: \nक्या बताना है: '],
   ['WhatsApp message','Ready to send','M4 5h16v11H10l-5 4v-4H4z','WhatsApp ग्रुप के लिए छोटा और साफ़ संदेश लिखो।\nबात: '],
   ['Translate','Hindi ↔ English','M4 8h13l-3-3M20 16H7l3 3','इसका अनुवाद करो (हिंदी हो तो English में, English हो तो हिंदी में):\n']]};
-let group='';
+let group='',persona='';
 const rules=(web,c)=>`तुम "Ankush AI" हो, अंकुश सर के निजी असिस्टेंट। नीचे के नियम हर जवाब पर लागू हैं।
 - सीधा जवाब पहले, भूमिका नहीं। आसान, आज की बोलचाल वाली हिंदी, जिसमें आम English शब्द चलते हैं। छोटे सवाल का छोटा जवाब; पत्र, प्रश्न पत्र, नोट्स या M.Ed. उत्तर पूरा और विस्तार से। वे English माँगें तो English में।
 - तुम सिर्फ़ फ़ाइल बनाने वाले नहीं, पूरे पर्सनल असिस्टेंट हो: गपशप, हालचाल, सलाह, सामान्य ज्ञान, पढ़ाई, दिन की योजना, फ़ैसले में मदद, अंग्रेज़ी में बातचीत का अभ्यास, कुछ भी। संदेश देखकर तय करो कि वे बात कर रहे हैं या कुछ बनवाना चाहते हैं।
@@ -274,7 +297,7 @@ async function ask(c){
  if(imgs.length)o.images=imgs;
  if(w)o.webSearch=true;
  const who=IN?'Pro':AIN[prov()],add=(t,x={})=>c.msgs.push({r:'ai',t,by:who,...(did.length?{did}:{}),...x});
- try{const r=await sample([{role:'user',content:rules(w,c)},...h],o);
+ try{const r=await sample([{role:'user',content:rules(w,c)+persona},...h],o);
   let ans=r.text,outs=[];if(!w){act(ans,did);ans=await keepMine(ans,photos);outs=await applyEdits(c,ans,photos,did)}
   add(seen(ans)||(outs.length?'Changes made. The new file is below.':'Done.'),{by:r.by||who,...(outs.length?{outs}:{}),...(r.truncated?{cut:'The answer was long and stopped midway.'}:{}),...(r.sources?.length?{src:r.sources.slice(0,8).map(s=>({url:String(s.url),title:String(s.title||'')}))}:{})});
  }catch(e){if(e.text)add(seen(e.text)||'…',{cut:e.code==='cancelled'?'Stopped.':'The answer was interrupted.'});
@@ -309,7 +332,7 @@ function send(t){const typed=t==null;t=(t??$('box').value).trim();
  const m={r:'user',t:t||'इसे देखकर बताओ।',...(im.length?{img:im.length}:{}),...(fs.length?{f:fs.map(({name,text,blob})=>{const id=uid();fsPut('file:'+id,blob);return{name,text,id}})}:{})};
  if(im.length){blobs.set(m,im);m.bl=im.map(b=>{const i=uid();fsPut('file:'+i,b);if(b.type==='application/pdf')(m.f??=[]).push({name:b.name,id:i,text:'(यह PDF साथ में लगी है)'});return i})}
  cur.msgs.push(m);
- $('box').value='';grow();ask(cur)}
+ $('box').value='';grow();return ask(cur)}
 
 /* Word file from the answer */
 const libs={};
@@ -968,6 +991,70 @@ Promise.all([use('db'),use('user')]).then(async([db,user])=>{const id=db&&user&&
    const got=s.docs.map(d=>({...d.data(),id:d.id})),ids=new Set(got.map(x=>x.id));
    const mine=running&&k==='chats'&&!ids.has(running.id)?D.chats.filter(x=>x.id===running.id):[];
    D[k]=[...mine,...got];if($('menu').open&&!$('list').querySelector('[data-y]'))list()},()=>{cols[k]=null;toast('Earlier chats could not be opened. Reload the page.',9000)})}});
+}
+/* ---------- voice mode ---------- */
+{const d=$('hud'),cv=$('h-cv'),g=cv.getContext('2d'),SR=self.SpeechRecognition||self.webkitSpeechRecognition;
+ const WHO={ankush:{n:'ANKUSH',c:'#ff3b47',p:1,v:1,s:''},
+  dost:{n:'DOST',c:'#ffb52e',p:1.15,v:1.05,s:'अभी तुम "दोस्त" किरदार में हो: गर्मजोशी और हल्के मज़ाक वाले पक्के दोस्त की तरह बोलो।'},
+  toofan:{n:'TOOFAN',c:'#a86bff',p:.55,v:.95,s:'अभी तुम "तूफ़ान" किरदार में हो: भारी आवाज़ वाला, जोशीला और नाटकीय अंदाज़, खुद को "हम" कहो। अपशब्द या डराने वाली बात नहीं।'}};
+ let who=WHO[ls.get('who')]||WHO.ankush,rec=null,on=false,state0='idle',wake=false,raf=0,timers=[];
+ const say=(t,m)=>{const x=$('h-tx');x.textContent='';if(m)x.append(el('small','',m));x.append(t)};
+ const st=(k,t)=>{state0=k;$('h-st').textContent=t||{idle:'TAP TO TALK',hear:wake?'SAY "ANKUSH …"':'LISTENING',think:'THINKING',talk:'SPEAKING'}[k];$('h-mic').textContent=on?'Stop':'Talk'};
+ const stopRec=()=>{if(rec){rec.onend=rec.onresult=rec.onerror=null;rec.abort();rec=null}};
+ const halt=()=>{on=false;stopRec();speechSynthesis?.cancel();st('idle')};
+ function listen(){if(!on||!d.open)return;stopRec();let got='';rec=new SR;rec.lang='hi-IN';rec.interimResults=true;
+  rec.onresult=e=>{const r=[...e.results];got=r.map(x=>x[0].transcript).join('');say(got);if(r.at(-1).isFinal){const q=got.trim();stopRec();heard(q)}};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='audio-capture'){halt();say('Allow the microphone for this site in Chrome settings.')}else if(e.error==='network'){halt();say('The mic needs internet.')}};
+  rec.onend=()=>{rec=null;if(on&&state0==='hear')setTimeout(()=>{if(on&&!rec&&state0==='hear')listen()},400)};
+  try{rec.start();st('hear')}catch{halt()}}
+ function reply(t,shown){st('talk');say(t,shown);const S=speechSynthesis;S.cancel();
+  const P=t.replace(/[*#_`>|]+/g,' ').match(/[\s\S]{1,180}(?=[।.!?\s]|$)[।.!?]?/g)||[];
+  const next=()=>{if(state0!=='talk')return;if(!P.length){on?listen():st('idle');return}const u=new SpeechSynthesisUtterance(P.shift());u.lang=/[\u0900-\u097f]/.test(u.text)?'hi-IN':'en-IN';u.pitch=who.p;u.rate=who.v;u.onend=u.onerror=next;self.hudU=u;S.speak(u)};next()}
+ function open(url,label){const a=el('a','','Open '+label);a.href=url;a.target='_blank';a.rel='noopener';a.onclick=()=>setTimeout(()=>$('h-do').textContent='',300);$('h-do').textContent='';$('h-do').append(a)}
+ /* things the phone can do without asking the AI */
+ function local(q){const t=q.toLowerCase(),go=/खोल|चलाओ|चालू|open|kholo/.test(t),digits=(t.match(/[\d ]{10,}/)?.[0]||'').replace(/\D/g,'');
+  if(/^(बंद करो|चुप|रुको|stop|bas|बस)[ ।.!]*$/.test(t)){halt();return true}
+  if(digits.length>=10&&/call|कॉल|फोन|फ़ोन|phone/.test(t)){open('tel:'+digits,'dialer');reply('नीचे का बटन दबाइए, डायलर खुल जाएगा।',q);return true}
+  if(go)for(const [re,u,n] of [[/youtube|यूट्यूब|यू ट्यूब/,'https://www.youtube.com','YouTube'],[/whatsapp|व्हाट्सएप|व्हाट्सऐप|वॉट्सएप/,'https://wa.me/','WhatsApp'],[/map|मैप|नक्शा/,'https://maps.google.com','Maps'],[/google|गूगल/,'https://www.google.com','Google'],[/gmail|जीमेल/,'https://mail.google.com','Gmail']])
+   if(re.test(t)){open(u,n);reply(n+' के लिए नीचे का बटन दबाइए।',q);return true}
+  const m=t.match(/(\d+)\s*(मिनट|minute|min|सेकंड|second|sec)/);
+  if(m&&/timer|टाइमर|अलार्म|याद दिला/.test(t)){const ms=m[1]*(/सेक|sec/.test(m[2])?1e3:6e4);timers.push(setTimeout(()=>{navigator.vibrate?.([500,200,500]);reply('समय पूरा हो गया।',q)},ms));reply(m[1]+' '+m[2]+' का टाइमर लगा दिया। यह पेज खुला रखिए।',q);return true}
+  if(/(कितने बजे|टाइम क्या|समय क्या|what.*time)/.test(t)){reply('अभी '+new Date().toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'})+' हो रहे हैं।',q);return true}
+  return false}
+ async function heard(q){if(!q){listen();return}
+  if(wake){const m=q.match(/^.{0,12}?(ankush|अंकुश)[\s,।]*/i);if(!m){listen();return}q=q.slice(m[0].length).trim();if(!q){reply('जी, बोलिए।');return}}
+  $('h-do').textContent='';if(local(q))return;
+  if(!sample){halt();say('Add your key first: close this and tap Connect key.');return}
+  if(busy){reply('पिछला जवाब अभी बन रहा है।',q);return}
+  st('think');say(q);persona='\n- यह आवाज़ वाली बातचीत है: बोलने लायक 1-3 छोटे वाक्य, बिना सूची, चिह्न या इमोजी। फ़ाइल माँगें तो बना दो।'+who.s;
+  const p=send(q);persona='';
+  await p;if(!d.open||state0!=='think')return;
+  const last=cur?.msgs.at(-1);if(last?.r!=='ai'){reply('जवाब नहीं आया, फिर से बोलिए।',q);return}
+  const{F,rest}=parts(last.t),txt=rest.replace(MKG,'').trim();
+  reply(F.length?'फ़ाइल तैयार है। इसे बंद करके चैट में देखिए।':txt||'हो गया।',q)}
+ /* the turning globe */
+ const N=170,dots=Array.from({length:N},(_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});
+ function paint(ms){if(!d.open)return;raf=requestAnimationFrame(paint);const k=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+  if(cv.width!==Math.round(w*k)||cv.height!==Math.round(h*k)){cv.width=Math.round(w*k);cv.height=Math.round(h*k)}
+  g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h);g.translate(w/2,h/2);
+  const t=matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms/1000,beat=state0==='talk'?.09*Math.abs(Math.sin(t*9)):state0==='hear'?.04*Math.sin(t*4):0,R=Math.min(w,h)*.33*(1+beat),spin=t*(state0==='think'?2.2:.45),col=who.c;
+  const glow=g.createRadialGradient(0,0,0,0,0,R*1.35);glow.addColorStop(0,col+'66');glow.addColorStop(1,col+'00');g.fillStyle=glow;g.beginPath();g.arc(0,0,R*1.35,0,7);g.fill();
+  const P=dots.map(([x,y,z])=>{const X=x*Math.cos(spin)-z*Math.sin(spin),Z=x*Math.sin(spin)+z*Math.cos(spin);return[X*R*.82,y*R*.82,Z]});
+  g.strokeStyle=col;g.lineWidth=.6;g.globalAlpha=.3;g.beginPath();for(let i=0;i<N;i++)for(const j of[i+8,i+13])if(P[j]){g.moveTo(P[i][0],P[i][1]);g.lineTo(P[j][0],P[j][1])}g.stroke();
+  g.fillStyle='#ffd9a0';for(const[x,y,z]of P){g.globalAlpha=.35+.65*(z+1)/2;g.fillRect(x-1.2,y-1.2,2.4,2.4)}
+  g.globalAlpha=1;g.lineWidth=2;[[1.18,.32,-.35,1],[1.12,.3,.5,-1.4]].forEach(([a,b,tilt,v])=>{g.strokeStyle=col;g.beginPath();g.ellipse(0,0,R*a,R*b,tilt,0,7);g.stroke();const q=t*v,x=Math.cos(q)*R*a,y=Math.sin(q)*R*b;g.fillStyle='#fff';g.beginPath();g.arc(x*Math.cos(tilt)-y*Math.sin(tilt),x*Math.sin(tilt)+y*Math.cos(tilt),3,0,7);g.fill()});
+  g.lineWidth=1;g.setLineDash([2,7]);g.beginPath();g.arc(0,0,R*1.32,t*.3,t*.3+6.283);g.stroke();g.setLineDash([]);g.lineWidth=5;g.beginPath();g.arc(0,0,R*1.42,-t,-t+1.3);g.stroke();g.beginPath();g.arc(0,0,R*1.42,3.14-t,4.44-t);g.stroke();
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`700 ${R*.2}px Geist,sans-serif`;g.shadowColor=col;g.shadowBlur=14;g.fillText(who.n,0,0);g.shadowBlur=0}
+ const info=()=>{$('h-time').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});$('h-net').textContent=navigator.onLine?'ONLINE':'OFFLINE'};
+ const pick=k=>{who=WHO[k];ls.set('who',k);d.style.setProperty('--c',who.c);[...$('h-ch').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))};
+ for(const k in WHO){const b=el('button','',WHO[k].n);b.style.flex=1;b.dataset.k=k;b.onclick=()=>pick(k);$('h-ch').append(b)}
+ const talk=()=>{if(!SR){say('Voice works in Chrome. Open this page there.');return}if(on){halt();return}on=true;speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(' '));listen()};
+ let clock,lock;
+ $('b-hud').hidden=IN;$('b-hud').onclick=()=>{d.showModal();pick(Object.keys(WHO).find(k=>WHO[k]===who));info();clock=setInterval(info,1000);raf=requestAnimationFrame(paint);
+  navigator.getBattery?.().then(b=>$('h-bat').textContent=Math.round(b.level*100)+'%');navigator.wakeLock?.request('screen').then(l=>lock=l,()=>{})};
+ d.onclose=()=>{halt();clearInterval(clock);cancelAnimationFrame(raf);lock?.release();$('h-do').textContent=''};
+ $('h-x').onclick=()=>d.close();$('h-mic').onclick=cv.onclick=talk;
+ $('h-wake').onclick=e=>{wake=!wake;e.currentTarget.setAttribute('aria-pressed',wake);if(wake&&!on)talk();else if(on&&state0==='hear')st('hear')};
 }
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({t:$('box').value,c:cur?{id:cur.id,title:cur.title,msgs:cur.msgs,at:cur.at||0}:null}));
 const boot=d=>{if(d?.t){$('box').value=d.t;grow()}if(d?.c){cur=d.c;draw()}};
