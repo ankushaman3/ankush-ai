@@ -450,12 +450,12 @@ async function xlsx(T){const E=await load('exceljs@4.4.0/dist/exceljs.min.js','E
   t.header.forEach((h,x)=>s.getColumn(x+1).width=Math.min(45,Math.max(8,...[h,...t.rows.map(r=>r[x])].map(k=>k&&!plain(k).startsWith('=')?plain(k).length+3:0))))});
  return new Blob([await w.xlsx.writeBuffer()])}
 /* ---------- Google AI voice, with the phone's voice as the fallback ---------- */
-let actx=null,gstop=null;
+let actx=null,gstop=null;const spent=new Map;
 const wakeAudio=()=>{try{actx??=new(self.AudioContext||self.webkitAudioContext)();actx.resume()}catch{}};
 function hush(){const f=gstop;gstop=null;f?.()}
 /* resolves true once it has been spoken (or stopped), false if Google gave no sound at all */
 function gSpeak(text,voice,style,begin){hush();const key=ls.get('gkey');if(!key||!actx)return Promise.resolve(false);
- return new Promise(async done=>{const ac=new AbortController(),src=new Set;let at=0,got=false,end=false,dead=false,odd=null,timer=setTimeout(()=>ac.abort(),12000);
+ return new Promise(async done=>{const ac=new AbortController(),src=new Set;let at=0,got=false,end=false,dead=false,odd=null,timer=setTimeout(()=>ac.abort(),25000);
   const close=ok=>{if(dead)return;dead=true;clearTimeout(timer);ac.abort();src.forEach(x=>{try{x.stop()}catch{}});done(ok)};
   gstop=()=>close(true);
   const finish=()=>{if(end&&!src.size)close(got)};
@@ -464,10 +464,20 @@ function gSpeak(text,voice,style,begin){hush();const key=ls.get('gkey');if(!key|
    const dv=new DataView(u.buffer,u.byteOffset,u.length),f=new Float32Array(u.length/2);for(let i=0;i<f.length;i++)f[i]=dv.getInt16(i*2,true)/32768;
    const buf=actx.createBuffer(1,f.length,24000);buf.copyToChannel(f,0);const n=actx.createBufferSource();n.buffer=buf;n.connect(actx.destination);
    at=Math.max(at,actx.currentTime+.08);n.start(at);at+=buf.duration;src.add(n);n.onended=()=>{src.delete(n);finish()};if(!got)begin?.();got=true;clearTimeout(timer)};
-  for(const model of['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts']){if(dead)return;
-   try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-goog-api-key':key},
+  for(const model of['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts']){if(dead)return;
+   /* a voice that has used up its limit is left alone for a minute */
+   if((spent.get(model)||0)>Date.now())continue;
+   try{
+    if(!/3\.8/.test(model)){
+     /* the older voices: plain request, and they take expressions in square brackets */
+     const said=text.slice(0,1800).replace(/<(short pause|long pause)>/g,'...').replace(/<(laugh|giggle|sigh|sob|gasp)>/g,/3\.1/.test(model)?'[$1s]':'');
+     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{parts:[{text:`Say in a ${style} voice: ${said}`}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})});
+     if(!r.ok){if(r.status===429)spent.set(model,Date.now()+65000);continue}
+     const a=(await r.json()).candidates?.[0]?.content?.parts?.find(x=>x.inlineData)?.inlineData.data;if(a&&!dead)play(a);if(got)break;continue}
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-goog-api-key':key},
      body:JSON.stringify({model,input:[{type:'user_input',content:[{type:'text',text:text.slice(0,1800),annotations:[{type:'speech_metadata',style}]}]}],response_format:{type:'audio',mime_type:'audio/l16',sample_rate:24000},generation_config:{speech_config:[{voice}]},stream:true,store:false})});
-    if(!r.ok)continue;
+    if(!r.ok){if(r.status===429)spent.set(model,Date.now()+65000);continue}
     const rd=r.body.pipeThrough(new TextDecoderStream).getReader();let b='';
     for(;;){const{done:d,value}=await rd.read();b+=d?'\n':value;const L=b.split(/\r?\n/);b=L.pop();
      for(const l of L)if(l.startsWith('data:')){let j;try{j=JSON.parse(l.slice(5))}catch{continue}if(j.delta?.type==='audio'&&j.delta.data&&!dead)play(j.delta.data)}
